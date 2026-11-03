@@ -1,0 +1,54 @@
+package com.spendly.spendlyapi.service;
+
+import com.spendly.spendlyapi.dto.RegisterRequest;
+import com.spendly.spendlyapi.entity.Currency;
+import com.spendly.spendlyapi.entity.Language;
+import com.spendly.spendlyapi.entity.User;
+import com.spendly.spendlyapi.repository.CurrencyRepository;
+import com.spendly.spendlyapi.repository.LanguageRepository;
+import com.spendly.spendlyapi.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private static final String DEFAULT_LANGUAGE_CODE = "en";
+    private static final String DEFAULT_CURRENCY_CODE = "TND";
+
+    private final UserRepository userRepository;
+    private final LanguageRepository languageRepository;
+    private final CurrencyRepository currencyRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Transactional
+    public User register(RegisterRequest request) {
+        String email = request.email().trim().toLowerCase();
+
+        if (userRepository.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "An account with this email already exists");
+        }
+
+        Language language = languageRepository.findByCode(DEFAULT_LANGUAGE_CODE)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Default language not found: " + DEFAULT_LANGUAGE_CODE));
+        Currency currency = currencyRepository.findByCode(DEFAULT_CURRENCY_CODE)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Default currency not found: " + DEFAULT_CURRENCY_CODE));
+
+        User user = new User(
+                email,
+                passwordEncoder.encode(request.password()),
+                request.name().trim(),
+                currency,
+                language);
+
+        return userRepository.save(user);
+    }
+}

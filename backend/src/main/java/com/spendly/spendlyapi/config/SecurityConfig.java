@@ -25,7 +25,7 @@ public class SecurityConfig {
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/languages", "/currencies").permitAll()
+                        .requestMatchers("/auth/**", "/languages", "/currencies", "/error").permitAll()
                         .anyRequest().authenticated());
         return http.build();
     }
