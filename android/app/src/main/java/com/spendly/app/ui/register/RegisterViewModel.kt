@@ -1,12 +1,13 @@
 package com.spendly.app.ui.register
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.model.RegisterRequest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -21,49 +22,50 @@ data class RegisterUiState(
 
 class RegisterViewModel : ViewModel() {
 
-    var uiState by mutableStateOf(RegisterUiState())
-        private set
+    private val _uiState = MutableStateFlow(RegisterUiState())
+    val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
     fun onNameChange(value: String) {
-        uiState = uiState.copy(name = value, errorMessage = null)
+        _uiState.update { it.copy(name = value, errorMessage = null, isRegistered = false) }
     }
 
     fun onEmailChange(value: String) {
-        uiState = uiState.copy(email = value, errorMessage = null)
+        _uiState.update { it.copy(email = value, errorMessage = null, isRegistered = false) }
     }
 
     fun onPasswordChange(value: String) {
-        uiState = uiState.copy(password = value, errorMessage = null)
+        _uiState.update { it.copy(password = value, errorMessage = null, isRegistered = false) }
     }
 
     fun register() {
-        if (uiState.isLoading) return
-        uiState = uiState.copy(isLoading = true, errorMessage = null)
-
+        val current = _uiState.value
         viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null, isRegistered = false) }
             try {
                 val response = ApiClient.authApi.register(
                     RegisterRequest(
-                        email = uiState.email.trim(),
-                        password = uiState.password,
-                        name = uiState.name.trim()
+                        email = current.email.trim(),
+                        password = current.password,
+                        name = current.name.trim()
                     )
                 )
-                uiState = if (response.isSuccessful) {
-                    uiState.copy(isLoading = false, isRegistered = true)
+                if (response.isSuccessful) {
+                    _uiState.update { it.copy(isLoading = false, isRegistered = true) }
                 } else {
                     val message = when (response.code()) {
-                        409 -> "An account with this email already exists"
-                        400 -> "Please check your details (valid email, password of at least 8 characters)"
-                        else -> "Something went wrong (error ${response.code()})"
+                        409 -> "This email is already registered"
+                        400 -> "Please check your details (password: 8 characters minimum)"
+                        else -> "Server error (${response.code()})"
                     }
-                    uiState.copy(isLoading = false, errorMessage = message)
+                    _uiState.update { it.copy(isLoading = false, errorMessage = message) }
                 }
             } catch (e: IOException) {
-                uiState = uiState.copy(
-                    isLoading = false,
-                    errorMessage = "Cannot reach the server. Check your connection."
-                )
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
+                    )
+                }
             }
         }
     }

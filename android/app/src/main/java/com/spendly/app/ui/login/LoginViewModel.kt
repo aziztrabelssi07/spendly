@@ -1,14 +1,15 @@
 package com.spendly.app.ui.login
 
 import android.app.Application
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.LoginRequest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -23,45 +24,48 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     private val store = SessionStore(application)
 
-    var uiState by mutableStateOf(LoginUiState())
-        private set
+    private val _uiState = MutableStateFlow(LoginUiState())
+    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     fun onEmailChange(value: String) {
-        uiState = uiState.copy(email = value, errorMessage = null)
+        _uiState.update { it.copy(email = value, errorMessage = null) }
     }
 
     fun onPasswordChange(value: String) {
-        uiState = uiState.copy(password = value, errorMessage = null)
+        _uiState.update { it.copy(password = value, errorMessage = null) }
     }
 
     fun login() {
-        if (uiState.email.isBlank() || uiState.password.isBlank()) {
-            uiState = uiState.copy(errorMessage = "Please enter your email and password")
+        val current = _uiState.value
+        if (current.email.isBlank() || current.password.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Please enter your email and password") }
             return
         }
         viewModelScope.launch {
-            uiState = uiState.copy(isLoading = true, errorMessage = null)
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
                 val response = ApiClient.authApi.login(
-                    LoginRequest(uiState.email.trim(), uiState.password)
+                    LoginRequest(current.email.trim(), current.password)
                 )
                 val body = response.body()
                 if (response.isSuccessful && body != null) {
                     store.save(body.token, body.user.name)
-                    uiState = uiState.copy(isLoading = false)
+                    _uiState.update { it.copy(isLoading = false) }
                 } else {
                     val message = when (response.code()) {
                         401 -> "Wrong email or password"
                         400 -> "Please check your email and password"
                         else -> "Server error (${response.code()})"
                     }
-                    uiState = uiState.copy(isLoading = false, errorMessage = message)
+                    _uiState.update { it.copy(isLoading = false, errorMessage = message) }
                 }
             } catch (e: IOException) {
-                uiState = uiState.copy(
-                    isLoading = false,
-                    errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                )
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
+                    )
+                }
             }
         }
     }

@@ -30,8 +30,9 @@ android {
     }
 
     buildFeatures {
-        compose = true        // keep this if it is already there
+        compose = true
         buildConfig = true
+        viewBinding = true
     }
 
     buildTypes {
@@ -67,4 +68,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.navigation.fragment.ktx)
+    implementation(libs.androidx.navigation.ui.ktx)
 }
