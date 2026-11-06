@@ -13,3 +13,6 @@ data class UserResponse(
     val currencyCode: String,
     val languageCode: String
 )
+
+data class LoginRequest(val email: String, val password: String)
+data class LoginResponse(val token: String, val user: UserResponse)

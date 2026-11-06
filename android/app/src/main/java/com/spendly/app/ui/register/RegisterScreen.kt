@@ -14,6 +14,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun RegisterScreen(
+    onGoToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel()
 ) {
@@ -84,7 +86,7 @@ fun RegisterScreen(
 
         if (state.isRegistered) {
             Text(
-                text = "Account created!",
+                text = "Account created! You can now log in.",
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -100,6 +102,13 @@ fun RegisterScreen(
             } else {
                 Text("Register")
             }
+        }
+
+        TextButton(
+            onClick = onGoToLogin,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Already have an account? Log in")
         }
     }
 }
