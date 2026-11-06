@@ -1,6 +1,9 @@
 package com.spendly.spendlyapi.service;
 
+import com.spendly.spendlyapi.dto.LoginRequest;
+import com.spendly.spendlyapi.dto.LoginResponse;
 import com.spendly.spendlyapi.dto.RegisterRequest;
+import com.spendly.spendlyapi.dto.UserResponse;
 import com.spendly.spendlyapi.entity.Currency;
 import com.spendly.spendlyapi.entity.Language;
 import com.spendly.spendlyapi.entity.User;
@@ -20,6 +23,7 @@ public class AuthService {
 
     private static final String DEFAULT_LANGUAGE_CODE = "en";
     private static final String DEFAULT_CURRENCY_CODE = "TND";
+    private final JwtService jwtService;
 
     private final UserRepository userRepository;
     private final LanguageRepository languageRepository;
@@ -50,5 +54,28 @@ public class AuthService {
                 language);
 
         return userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public LoginResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+        return new LoginResponse(jwtService.generateToken(user), toResponse(user));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getCurrentUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        return toResponse(user);
+    }
+
+    private UserResponse toResponse(User user) {
+        return new UserResponse(user.getId(), user.getEmail(), user.getName(),
+                user.getCurrency().getCode(), user.getLanguage().getCode());
     }
 }

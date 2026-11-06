@@ -1,5 +1,7 @@
 package com.spendly.spendlyapi.controller;
 
+import com.spendly.spendlyapi.dto.LoginRequest;
+import com.spendly.spendlyapi.dto.LoginResponse;
 import com.spendly.spendlyapi.dto.RegisterRequest;
 import com.spendly.spendlyapi.dto.UserResponse;
 import com.spendly.spendlyapi.service.AuthService;
@@ -23,5 +25,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {
         return UserResponse.from(authService.register(request));
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }
