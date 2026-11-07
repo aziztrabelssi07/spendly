@@ -58,4 +58,8 @@ public class User {
     public void completeOnboarding() {
         this.onboardingCompleted = true;
     }
+
+    public void changeLanguage(Language language) {
+        this.language = language;
+    }
 }

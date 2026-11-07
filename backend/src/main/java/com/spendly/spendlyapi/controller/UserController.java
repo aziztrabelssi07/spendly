@@ -1,6 +1,7 @@
 package com.spendly.spendlyapi.controller;
 
 import com.spendly.spendlyapi.dto.UpdateCurrencyRequest;
+import com.spendly.spendlyapi.dto.UpdateLanguageRequest;
 import com.spendly.spendlyapi.dto.UserResponse;
 import com.spendly.spendlyapi.service.AuthService;
 import com.spendly.spendlyapi.service.UserService;
@@ -32,6 +33,12 @@ public class UserController {
     public UserResponse changeCurrency(@AuthenticationPrincipal Jwt jwt,
                                        @Valid @RequestBody UpdateCurrencyRequest request) {
         return userService.changeCurrency(userId(jwt), request.currencyCode());
+    }
+
+    @PutMapping("/me/language")
+    public UserResponse changeLanguage(@AuthenticationPrincipal Jwt jwt,
+                                       @Valid @RequestBody UpdateLanguageRequest request) {
+        return userService.changeLanguage(userId(jwt), request.languageCode());
     }
 
     @PostMapping("/me/onboarding/complete")

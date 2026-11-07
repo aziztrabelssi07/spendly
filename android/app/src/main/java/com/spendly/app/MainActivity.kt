@@ -51,20 +51,23 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 appViewModel.session.collect { state ->
                     val current = navController.currentDestination?.id
+                    val inSetup = current == R.id.onboardingFragment ||
+                            current == R.id.languageFragment
+
                     when (state) {
                         SessionState.Loading -> Unit
 
                         is SessionState.LoggedIn -> {
-                            val target = if (state.session.onboardingCompleted) {
-                                R.id.homeFragment
+                            if (state.session.onboardingCompleted) {
+                                if (current != R.id.homeFragment) goTo(R.id.homeFragment)
                             } else {
-                                R.id.onboardingFragment
+                                // Setup not done: both setup pages are allowed
+                                if (!inSetup) goTo(R.id.onboardingFragment)
                             }
-                            if (current != target) goTo(target)
                         }
 
                         SessionState.LoggedOut -> {
-                            if (current == R.id.homeFragment || current == R.id.onboardingFragment) {
+                            if (current == R.id.homeFragment || inSetup) {
                                 goTo(R.id.loginFragment)
                             }
                         }

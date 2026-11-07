@@ -22,3 +22,12 @@ data class LoginResponse(val token: String, val user: UserResponse)
 data class CurrencyResponse(val code: String, val symbol: String, val name: String)
 
 data class UpdateCurrencyRequest(val currencyCode: String)
+
+data class LanguageResponse(
+    val code: String,
+    val name: String,
+    val nativeName: String,
+    val rtl: Boolean
+)
+
+data class UpdateLanguageRequest(val languageCode: String)

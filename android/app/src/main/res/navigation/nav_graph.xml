@@ -23,4 +23,9 @@
         android:id="@+id/onboardingFragment"
         android:name="com.spendly.app.ui.onboarding.OnboardingFragment"
         android:label="Setup" />
+
+    <fragment
+        android:id="@+id/languageFragment"
+        android:name="com.spendly.app.ui.language.LanguageFragment"
+        android:label="Language" />
 </navigation>

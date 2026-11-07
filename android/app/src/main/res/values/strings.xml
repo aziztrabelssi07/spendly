@@ -21,4 +21,7 @@
     <string name="continue_button">Continue</string>
     <string name="saving">Saving...</string>
     <string name="try_again">Try again</string>
+    <string name="language_setup_title">Choose your language</string>
+    <string name="language_setup_subtitle">Pick the language you want Spendly to use.</string>
+    <string name="language">Language</string>
 </resources>

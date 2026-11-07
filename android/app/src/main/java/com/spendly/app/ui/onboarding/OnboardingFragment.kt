@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import com.spendly.app.R
 import com.spendly.app.data.model.CurrencyResponse
 import com.spendly.app.databinding.FragmentOnboardingBinding
@@ -44,7 +45,14 @@ class OnboardingFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state -> render(state) }
+                launch {
+                    viewModel.uiState.collect { state -> render(state) }
+                }
+                launch {
+                    viewModel.saved.collect {
+                        findNavController().navigate(R.id.languageFragment)
+                    }
+                }
             }
         }
     }

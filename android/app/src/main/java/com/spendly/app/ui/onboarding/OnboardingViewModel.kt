@@ -7,9 +7,12 @@ import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.CurrencyResponse
 import com.spendly.app.data.model.UpdateCurrencyRequest
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -28,6 +31,10 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
 
     private val _uiState = MutableStateFlow(OnboardingUiState())
     val uiState: StateFlow<OnboardingUiState> = _uiState.asStateFlow()
+
+    // One-time event: "the currency is saved, open the next page"
+    private val _saved = Channel<Unit>(Channel.BUFFERED)
+    val saved: Flow<Unit> = _saved.receiveAsFlow()
 
     init {
         loadCurrencies()
@@ -69,18 +76,13 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             try {
-                val currencyResponse = ApiClient.userApi.changeCurrency(UpdateCurrencyRequest(code))
-                if (!currencyResponse.isSuccessful) {
-                    fail(currencyResponse.code())
-                    return@launch
+                val response = ApiClient.userApi.changeCurrency(UpdateCurrencyRequest(code))
+                if (response.isSuccessful) {
+                    _uiState.update { it.copy(isSaving = false) }
+                    _saved.send(Unit)
+                } else {
+                    fail(response.code())
                 }
-                val doneResponse = ApiClient.userApi.completeOnboarding()
-                if (!doneResponse.isSuccessful) {
-                    fail(doneResponse.code())
-                    return@launch
-                }
-                store.markOnboardingCompleted()
-                _uiState.update { it.copy(isSaving = false) }
             } catch (e: IOException) {
                 _uiState.update {
                     it.copy(
