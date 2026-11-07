@@ -31,6 +31,9 @@ public class User {
     @Column(nullable = false, length = 100)
     private String name;
 
+    @Column(name = "onboarding_completed", nullable = false)
+    private boolean onboardingCompleted;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "currency_id", nullable = false)
     private Currency currency;
@@ -46,5 +49,13 @@ public class User {
         this.name = name;
         this.currency = currency;
         this.language = language;
+    }
+
+    public void changeCurrency(Currency currency) {
+        this.currency = currency;
+    }
+
+    public void completeOnboarding() {
+        this.onboardingCompleted = true;
     }
 }

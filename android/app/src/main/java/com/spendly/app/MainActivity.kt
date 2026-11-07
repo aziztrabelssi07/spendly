@@ -38,6 +38,15 @@ class MainActivity : AppCompatActivity() {
         val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
         val navController = navHost.navController
 
+        // Go to a screen and remove every older screen from the back stack
+        fun goTo(destinationId: Int) {
+            navController.navigate(
+                destinationId,
+                null,
+                navOptions { popUpTo(navController.graph.id) { inclusive = true } }
+            )
+        }
+
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 appViewModel.session.collect { state ->
@@ -46,22 +55,17 @@ class MainActivity : AppCompatActivity() {
                         SessionState.Loading -> Unit
 
                         is SessionState.LoggedIn -> {
-                            if (current != R.id.homeFragment) {
-                                navController.navigate(
-                                    R.id.homeFragment,
-                                    null,
-                                    navOptions { popUpTo(R.id.loginFragment) { inclusive = true } }
-                                )
+                            val target = if (state.session.onboardingCompleted) {
+                                R.id.homeFragment
+                            } else {
+                                R.id.onboardingFragment
                             }
+                            if (current != target) goTo(target)
                         }
 
                         SessionState.LoggedOut -> {
-                            if (current == R.id.homeFragment) {
-                                navController.navigate(
-                                    R.id.loginFragment,
-                                    null,
-                                    navOptions { popUpTo(R.id.homeFragment) { inclusive = true } }
-                                )
+                            if (current == R.id.homeFragment || current == R.id.onboardingFragment) {
+                                goTo(R.id.loginFragment)
                             }
                         }
                     }

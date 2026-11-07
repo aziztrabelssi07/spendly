@@ -23,8 +23,8 @@ public class AuthService {
 
     private static final String DEFAULT_LANGUAGE_CODE = "en";
     private static final String DEFAULT_CURRENCY_CODE = "TND";
-    private final JwtService jwtService;
 
+    private final JwtService jwtService;
     private final UserRepository userRepository;
     private final LanguageRepository languageRepository;
     private final CurrencyRepository currencyRepository;
@@ -60,22 +60,19 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         String email = request.email().trim().toLowerCase();
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Invalid email or password"));
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
-        return new LoginResponse(jwtService.generateToken(user), toResponse(user));
+        return new LoginResponse(jwtService.generateToken(user), UserResponse.from(user));
     }
 
     @Transactional(readOnly = true)
     public UserResponse getCurrentUser(Long userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
-        return toResponse(user);
-    }
-
-    private UserResponse toResponse(User user) {
-        return new UserResponse(user.getId(), user.getEmail(), user.getName(),
-                user.getCurrency().getCode(), user.getLanguage().getCode());
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "User not found"));
+        return UserResponse.from(user);
     }
 }

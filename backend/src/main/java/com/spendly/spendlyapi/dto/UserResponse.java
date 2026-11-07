@@ -7,7 +7,8 @@ public record UserResponse(
         String email,
         String name,
         String currencyCode,
-        String languageCode
+        String languageCode,
+        boolean onboardingCompleted
 ) {
     public static UserResponse from(User user) {
         return new UserResponse(
@@ -15,6 +16,8 @@ public record UserResponse(
                 user.getEmail(),
                 user.getName(),
                 user.getCurrency().getCode(),
-                user.getLanguage().getCode());
+                user.getLanguage().getCode(),
+                user.isOnboardingCompleted()
+        );
     }
 }

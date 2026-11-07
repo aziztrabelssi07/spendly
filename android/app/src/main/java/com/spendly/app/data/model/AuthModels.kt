@@ -11,8 +11,14 @@ data class UserResponse(
     val email: String,
     val name: String,
     val currencyCode: String,
-    val languageCode: String
+    val languageCode: String,
+    val onboardingCompleted: Boolean
+
 )
 
 data class LoginRequest(val email: String, val password: String)
 data class LoginResponse(val token: String, val user: UserResponse)
+
+data class CurrencyResponse(val code: String, val symbol: String, val name: String)
+
+data class UpdateCurrencyRequest(val currencyCode: String)

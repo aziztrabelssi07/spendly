@@ -18,4 +18,9 @@
         android:id="@+id/registerFragment"
         android:name="com.spendly.app.ui.register.RegisterFragment"
         android:label="Register" />
+
+    <fragment
+        android:id="@+id/onboardingFragment"
+        android:name="com.spendly.app.ui.onboarding.OnboardingFragment"
+        android:label="Setup" />
 </navigation>

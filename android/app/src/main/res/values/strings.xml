@@ -15,4 +15,10 @@
     <string name="registering">Registering...</string>
     <string name="account_created">Account created! You can now log in.</string>
     <string name="go_to_login">Already have an account? Log in</string>
+    <string name="setup_title">Choose your currency</string>
+    <string name="setup_subtitle">Pick the currency Spendly will use for your expenses.</string>
+    <string name="currency">Currency</string>
+    <string name="continue_button">Continue</string>
+    <string name="saving">Saving...</string>
+    <string name="try_again">Try again</string>
 </resources>
