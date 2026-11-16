@@ -58,4 +58,10 @@
     <string name="ticket_image_description">Photo du ticket original</string>
     <string name="ticket_ocr_title">Texte lu sur le ticket</string>
     <string name="ticket_retry">Réessayer</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_tickets">Tickets</string>
+    <string name="tickets_subtitle">Scannez ou importez un ticket pour commencer</string>
+    <string name="tickets_uploading">Envoi en cours…</string>
+    <string name="hero_tagline">Scannez. Suivez. Comprenez vos dépenses.</string>
 </resources>

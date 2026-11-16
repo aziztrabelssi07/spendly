@@ -1,7 +1,5 @@
-
 package com.spendly.app.ui.tickets
 
-import com.spendly.app.databinding.FragmentTicketDetailBinding
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
+import com.spendly.app.databinding.FragmentTicketDetailBinding
 import kotlinx.coroutines.launch
 
 class TicketDetailFragment : Fragment() {
@@ -29,16 +28,11 @@ class TicketDetailFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-
-        binding.btnRetry.setOnClickListener {
-            viewModel.retry()
-        }
+        binding.btnRetry.setOnClickListener { viewModel.retry() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.state.collect(::render)
-                }
+                launch { viewModel.state.collect(::render) }
 
                 launch {
                     viewModel.errors.collect {
@@ -64,28 +58,24 @@ class TicketDetailFragment : Fragment() {
     }
 
     private fun render(state: TicketDetailUiState) {
-        state.ticket?.let {
-            binding.tvStatus.setText(it.statusLabel())
-        }
-
-        binding.btnRetry.isVisible =
-            state.ticket?.extractionStatus == "FAILED"
-
-        binding.progress.isVisible =
-            state.loading ||
-                    state.image == null ||
-                    state.ticket?.extractionStatus == "IN_PROGRESS"
+        val ticket = state.ticket
+        val status = ticket?.extractionStatus
 
         binding.ivTicket.setImageBitmap(state.image)
+        binding.tvScanDate.text = ticket?.scanDateText().orEmpty()
 
-        binding.tvScanDate.text =
-            state.ticket?.scanDateText().orEmpty()
+        binding.tvStatus.isVisible = ticket != null
+        ticket?.let { binding.tvStatus.bindStatus(it) }
 
-        val done = state.ticket?.extractionStatus == "DONE"
+        binding.btnRetry.isVisible = status == "FAILED"
 
-        binding.tvOcrTitle.isVisible = done
-        binding.tvOcrText.text =
-            if (done) state.ticket?.ocrText.orEmpty() else ""
+        binding.progress.visibility =
+            if (state.loading || state.image == null || status == "IN_PROGRESS")
+                View.VISIBLE else View.INVISIBLE
+
+        val done = status == "DONE"
+        binding.cardOcr.isVisible = done
+        binding.tvOcrText.text = if (done) ticket?.ocrText.orEmpty() else ""
     }
 
     override fun onDestroyView() {

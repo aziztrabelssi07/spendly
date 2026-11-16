@@ -1,12 +1,11 @@
-
 package com.spendly.app.ui.tickets
 
-import com.spendly.app.R
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.core.os.bundleOf
@@ -18,10 +17,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
+import com.spendly.app.R
 import com.spendly.app.databinding.FragmentTicketsBinding
 import kotlinx.coroutines.launch
 import java.io.File
-
 
 class TicketsFragment : Fragment() {
 
@@ -47,11 +46,7 @@ class TicketsFragment : Fragment() {
     ): View {
         _binding = FragmentTicketsBinding.inflate(inflater, container, false)
         binding.btnImport.setOnClickListener {
-            pickImage.launch(
-                androidx.activity.result.PickVisualMediaRequest(
-                    ActivityResultContracts.PickVisualMedia.ImageOnly
-                )
-            )
+            pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
         return binding.root
     }
@@ -65,7 +60,6 @@ class TicketsFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-
                 launch { viewModel.state.collect(::render) }
 
                 launch {
@@ -78,7 +72,7 @@ class TicketsFragment : Fragment() {
                     }
                 }
 
-                // ADDED: automatically open the ticket after upload
+                // Automatically open the ticket after upload
                 launch {
                     viewModel.opened.collect { id ->
                         findNavController().navigate(
@@ -103,10 +97,15 @@ class TicketsFragment : Fragment() {
 
     private fun render(state: TicketsUiState) {
         adapter.submitList(state.tickets)
-        binding.progress.isVisible = state.loading || state.uploading
-        binding.tvEmpty.isVisible = !state.loading && state.tickets.isEmpty()
+        // INVISIBLE (not GONE) so the layout doesn't jump when loading starts
+        binding.progress.visibility =
+            if (state.loading || state.uploading) View.VISIBLE else View.INVISIBLE
+        binding.emptyState.isVisible = !state.loading && state.tickets.isEmpty()
         binding.btnScan.isEnabled = !state.uploading
         binding.btnImport.isEnabled = !state.uploading
+        binding.btnScan.setText(
+            if (state.uploading) R.string.tickets_uploading else R.string.tickets_scan
+        )
     }
 
     /** Same file every time: no state to lose if Android kills us while the camera is open. */

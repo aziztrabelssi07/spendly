@@ -1,5 +1,8 @@
 package com.spendly.app.ui.tickets
 
+import android.content.res.ColorStateList
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.spendly.app.R
 import com.spendly.app.data.model.TicketResponse
 import java.time.Instant
@@ -19,3 +22,16 @@ fun TicketResponse.scanDateText(): String =
         .withLocale(Locale.getDefault())
         .withZone(ZoneId.systemDefault())
         .format(Instant.parse(scanDate))
+
+/** Shows the status as a colored pill: text + background + text color. */
+fun TextView.bindStatus(ticket: TicketResponse) {
+    val (bg, fg) = when (ticket.extractionStatus) {
+        "DONE" -> R.color.status_done_bg to R.color.status_done_fg
+        "FAILED" -> R.color.status_failed_bg to R.color.status_failed_fg
+        else -> R.color.status_progress_bg to R.color.status_progress_fg
+    }
+    setText(ticket.statusLabel())
+    setBackgroundResource(R.drawable.bg_status_pill)
+    backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, bg))
+    setTextColor(ContextCompat.getColor(context, fg))
+}

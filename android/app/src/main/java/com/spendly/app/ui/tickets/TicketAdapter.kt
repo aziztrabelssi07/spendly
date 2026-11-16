@@ -19,7 +19,7 @@ class TicketAdapter(private val onClick: (TicketResponse) -> Unit) :
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val ticket = getItem(position)
         holder.binding.tvDate.text = ticket.scanDateText()
-        holder.binding.tvStatus.setText(ticket.statusLabel())
+        holder.binding.tvStatus.bindStatus(ticket)
         holder.binding.root.setOnClickListener { onClick(ticket) }
     }
 

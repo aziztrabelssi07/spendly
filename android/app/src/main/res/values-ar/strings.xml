@@ -58,4 +58,10 @@
     <string name="ticket_image_description">صورة التذكرة الأصلية</string>
     <string name="ticket_ocr_title">النص المقروء من التذكرة</string>
     <string name="ticket_retry">إعادة المحاولة</string>
+
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_tickets">التذاكر</string>
+    <string name="tickets_subtitle">امسح تذكرة أو استوردها للبدء</string>
+    <string name="tickets_uploading">جارٍ الرفع…</string>
+    <string name="hero_tagline">امسح. تتبّع. افهم إنفاقك.</string>
 </resources>

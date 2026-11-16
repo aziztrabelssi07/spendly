@@ -51,4 +51,10 @@
     <string name="ticket_image_description">Original ticket photo</string>
     <string name="ticket_ocr_title">Text read from the ticket</string>
     <string name="ticket_retry">Retry</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_tickets">Tickets</string>
+    <string name="tickets_subtitle">Scan or import a receipt to get started</string>
+    <string name="tickets_uploading">Uploading…</string>
+    <string name="hero_tagline">Scan. Track. Understand your spending.</string>
 </resources>
