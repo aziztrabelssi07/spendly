@@ -12,6 +12,23 @@
         android:layout_height="wrap_content"
         android:textAppearance="?attr/textAppearanceHeadlineMedium" />
 
+    <!-- Bouton pour choisir un ticket -->
+    <Button
+        android:id="@+id/btnScanTicket"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Scanner / Choisir un ticket" />
+
+    <!-- Texte pour afficher le résultat de l'OCR -->
+    <TextView
+        android:id="@+id/tvResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Aucun ticket scanné pour le moment"
+        android:textSize="16sp"
+        android:gravity="center" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/logoutButton"
         android:layout_width="wrap_content"

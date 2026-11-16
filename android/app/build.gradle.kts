@@ -10,7 +10,7 @@ val localProperties = Properties().apply {
         file.inputStream().use { load(it) }
     }
 }
-val baseUrl: String = localProperties.getProperty("api.baseUrl") ?: "http://10.0.2.2:8080/"
+val baseUrl: String = localProperties.getProperty("api.baseUrl") ?: "http://10.0.2.2:8081/"
 
 android {
     namespace = "com.spendly.app"

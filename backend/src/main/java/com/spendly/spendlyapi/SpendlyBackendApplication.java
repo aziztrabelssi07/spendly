@@ -9,5 +9,4 @@ public class SpendlyBackendApplication {
     public static void main(String[] args) {
         SpringApplication.run(SpendlyBackendApplication.class, args);
     }
-
 }
