@@ -50,16 +50,16 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
     private val _errors = Channel<UiText>(Channel.BUFFERED)
     val errors = _errors.receiveAsFlow()
 
-    // ADDED HERE: inside TicketsViewModel, alongside state and errors
     private val _opened = Channel<Long>(Channel.BUFFERED)
     val opened = _opened.receiveAsFlow()
 
     private var pollJob: Job? = null
 
     init {
-        // When an upload finishes (even one started by an older ViewModel), reload the list.
         viewModelScope.launch {
-            AppScope.ticketsChanged.collect { startPolling() }
+            AppScope.ticketsChanged.collect {
+                startPolling()
+            }
         }
     }
 
@@ -69,7 +69,9 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
         pollJob = viewModelScope.launch {
             do {
                 refresh()
-                val busy = _state.value.tickets.any { it.extractionStatus == "IN_PROGRESS" }
+                val busy = _state.value.tickets.any {
+                    it.extractionStatus == "IN_PROGRESS"
+                }
                 if (busy) delay(2500)
             } while (busy)
         }
@@ -87,7 +89,6 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
                 val body = file.asRequestBody("image/jpeg".toMediaType())
                 val part = MultipartBody.Part.createFormData("image", "ticket.jpg", body)
 
-                // ADDED: capture uploaded ticket and emit its ID
                 val ticket = ApiClient.ticketApi.upload(part)
                 _opened.send(ticket.id)
 
@@ -117,9 +118,14 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun Throwable.describe(): String =
-        if (this is HttpException) "HTTP ${code()} ${response()?.errorBody()?.string()}" else toString()
+        if (this is HttpException) {
+            "HTTP ${code()} ${response()?.errorBody()?.string()}"
+        } else {
+            toString()
+        }
 
     private fun Throwable.toUiText() = UiText(
-        if (this is IOException) R.string.tickets_error_network else R.string.tickets_error_generic
+        if (this is IOException) R.string.tickets_error_network
+        else R.string.tickets_error_generic
     )
 }

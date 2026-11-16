@@ -22,4 +22,7 @@ interface TicketApi {
 
     @GET("tickets/{id}/image")
     suspend fun image(@Path("id") id: Long): ResponseBody
+
+    @POST("tickets/{id}/retry")
+    suspend fun retry(@Path("id") id: Long): TicketResponse
 }

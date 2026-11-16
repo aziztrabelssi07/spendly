@@ -2,6 +2,8 @@ package com.spendly.spendlyapi.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
@@ -27,5 +29,10 @@ public class TicketOcrWorker {
             log.error("OCR failed for ticket {}", ticketId, e);
             ticketService.markFailed(ticketId);
         }
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void recoverAfterRestart() {
+        ticketService.failStuckTickets();
     }
 }

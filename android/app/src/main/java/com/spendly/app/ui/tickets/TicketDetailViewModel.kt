@@ -30,7 +30,8 @@ data class TicketDetailUiState(
 class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     // Navigation puts the fragment arguments into SavedStateHandle automatically
-    private val ticketId: Long = checkNotNull(savedStateHandle.get<Long>("ticketId"))
+    private val ticketId: Long =
+        checkNotNull(savedStateHandle.get<Long>("ticketId"))
 
     private val _state = MutableStateFlow(TicketDetailUiState())
     val state: StateFlow<TicketDetailUiState> = _state.asStateFlow()
@@ -50,8 +51,12 @@ class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         pollJob = viewModelScope.launch {
             do {
                 val ticket = fetchTicket()
+
                 _state.update {
-                    it.copy(loading = false, ticket = ticket ?: it.ticket)
+                    it.copy(
+                        loading = false,
+                        ticket = ticket ?: it.ticket
+                    )
                 }
 
                 if (ticket == null && _state.value.ticket == null) {
@@ -60,12 +65,43 @@ class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
                 val busy = ticket?.extractionStatus == "IN_PROGRESS"
                 if (busy) delay(2500)
+
             } while (busy)
         }
     }
 
     fun stopPolling() {
         pollJob?.cancel()
+    }
+
+    // Retry OCR processing for this ticket
+    fun retry() {
+        viewModelScope.launch {
+            try {
+                val ticket = ApiClient.ticketApi.retry(ticketId)
+
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        ticket = ticket
+                    )
+                }
+
+                startPolling()
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("TicketDetailVM", "Failed to retry OCR", e)
+
+                _errors.send(
+                    UiText(
+                        if (e is IOException) R.string.tickets_error_network
+                        else R.string.tickets_error_generic
+                    )
+                )
+            }
+        }
     }
 
     private suspend fun fetchTicket(): TicketResponse? = try {
@@ -80,11 +116,18 @@ class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private fun loadImage() {
         viewModelScope.launch {
             try {
-                val bytes = ApiClient.ticketApi.image(ticketId).use { it.bytes() }
+                val bytes = ApiClient.ticketApi.image(ticketId).use {
+                    it.bytes()
+                }
+
                 val bitmap = withContext(Dispatchers.Default) {
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 }
-                _state.update { it.copy(image = bitmap) }
+
+                _state.update {
+                    it.copy(image = bitmap)
+                }
+
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

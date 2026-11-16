@@ -84,4 +84,11 @@ public class TicketController {
     private Long userId(Jwt jwt) {
         return Long.valueOf(jwt.getSubject());
     }
+
+    @PostMapping("/{id}/retry")
+    public TicketResponse retry(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        TicketResponse ticket = ticketService.retry(userId(jwt), id);
+        ocrWorker.process(ticket.id());
+        return ticket;
+    }
 }

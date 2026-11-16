@@ -3,6 +3,7 @@ package com.spendly.spendlyapi.service;
 import com.spendly.spendlyapi.dto.TicketResponse;
 import com.spendly.spendlyapi.entity.ReceiptImage;
 import com.spendly.spendlyapi.entity.Ticket;
+import com.spendly.spendlyapi.entity.TicketStatus;
 import com.spendly.spendlyapi.repository.TicketRepository;
 import com.spendly.spendlyapi.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -77,5 +78,20 @@ public class TicketService {
     @Transactional
     public void markFailed(Long ticketId) {
         ticketRepository.findById(ticketId).ifPresent(Ticket::markFailed);
+    }
+    @Transactional
+    public TicketResponse retry(Long userId, Long ticketId) {
+        Ticket ticket = find(userId, ticketId);
+        if (ticket.getExtractionStatus() != TicketStatus.FAILED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only a failed ticket can be retried");
+        }
+        ticket.restart();
+        return TicketResponse.from(ticket);
+    }
+
+    @Transactional
+    public void failStuckTickets() {
+        ticketRepository.findByExtractionStatus(TicketStatus.IN_PROGRESS)
+                .forEach(Ticket::markFailed);
     }
 }
