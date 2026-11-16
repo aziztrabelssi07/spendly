@@ -53,4 +53,9 @@
     <string name="ticket_status_failed">فشل</string>
 
     <string name="tickets_import">استيراد من المعرض</string>
+
+    <string name="ticket_detail_title">التذكرة</string>
+    <string name="ticket_image_description">صورة التذكرة الأصلية</string>
+    <string name="ticket_ocr_title">النص المقروء من التذكرة</string>
+    <string name="ticket_retry">إعادة المحاولة</string>
 </resources>

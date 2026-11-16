@@ -35,4 +35,10 @@
         android:name="com.spendly.app.ui.tickets.TicketsFragment"
         android:label="@string/tickets_title"
         tools:layout="@layout/fragment_tickets" />
+
+    <fragment
+        android:id="@+id/ticketDetailFragment"
+        android:name="com.spendly.app.ui.tickets.TicketDetailFragment"
+        android:label="@string/ticket_detail_title"
+        tools:layout="@layout/fragment_ticket_detail" />
 </navigation>

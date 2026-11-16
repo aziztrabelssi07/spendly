@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.file.Path;
 import java.util.List;
 
 @Service
@@ -43,5 +44,16 @@ public class TicketService {
     Ticket find(Long userId, Long ticketId) {
         return ticketRepository.findByIdAndUserId(ticketId, userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public TicketResponse get(Long userId, Long ticketId) {
+        return TicketResponse.from(find(userId, ticketId));
+    }
+
+    @Transactional(readOnly = true)
+    public Path imagePath(Long userId, Long ticketId) {
+        Ticket ticket = find(userId, ticketId);
+        return storageService.resolve(ticket.getImages().get(0).getFilePath());
     }
 }

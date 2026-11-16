@@ -53,4 +53,9 @@
     <string name="ticket_status_failed">Échec</string>
 
     <string name="tickets_import">Importer depuis la galerie</string>
+
+    <string name="ticket_detail_title">Ticket</string>
+    <string name="ticket_image_description">Photo du ticket original</string>
+    <string name="ticket_ocr_title">Texte lu sur le ticket</string>
+    <string name="ticket_retry">Réessayer</string>
 </resources>

@@ -1,3 +1,4 @@
+
 package com.spendly.app.ui.tickets
 
 import android.app.Application
@@ -49,6 +50,10 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
     private val _errors = Channel<UiText>(Channel.BUFFERED)
     val errors = _errors.receiveAsFlow()
 
+    // ADDED HERE: inside TicketsViewModel, alongside state and errors
+    private val _opened = Channel<Long>(Channel.BUFFERED)
+    val opened = _opened.receiveAsFlow()
+
     private var pollJob: Job? = null
 
     init {
@@ -81,7 +86,11 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
                 val file = ImagePreparer.toJpeg(getApplication<Application>(), uri)
                 val body = file.asRequestBody("image/jpeg".toMediaType())
                 val part = MultipartBody.Part.createFormData("image", "ticket.jpg", body)
-                ApiClient.ticketApi.upload(part)
+
+                // ADDED: capture uploaded ticket and emit its ID
+                val ticket = ApiClient.ticketApi.upload(part)
+                _opened.send(ticket.id)
+
                 AppScope.ticketsChanged.tryEmit(Unit)
             } catch (e: CancellationException) {
                 throw e

@@ -46,4 +46,9 @@
     <string name="ticket_status_failed">Failed</string>
 
     <string name="tickets_import">Import from gallery</string>
+
+    <string name="ticket_detail_title">Ticket</string>
+    <string name="ticket_image_description">Original ticket photo</string>
+    <string name="ticket_ocr_title">Text read from the ticket</string>
+    <string name="ticket_retry">Retry</string>
 </resources>
