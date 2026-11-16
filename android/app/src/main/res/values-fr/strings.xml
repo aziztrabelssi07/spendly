@@ -51,4 +51,6 @@
     <string name="ticket_status_in_progress">En cours</string>
     <string name="ticket_status_done">Terminé</string>
     <string name="ticket_status_failed">Échec</string>
+
+    <string name="tickets_import">Importer depuis la galerie</string>
 </resources>

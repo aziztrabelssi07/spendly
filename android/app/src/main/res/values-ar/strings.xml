@@ -51,4 +51,6 @@
     <string name="ticket_status_in_progress">قيد المعالجة</string>
     <string name="ticket_status_done">مكتمل</string>
     <string name="ticket_status_failed">فشل</string>
+
+    <string name="tickets_import">استيراد من المعرض</string>
 </resources>

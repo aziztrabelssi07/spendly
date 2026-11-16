@@ -13,6 +13,14 @@
         android:layout_height="wrap_content"
         android:text="@string/tickets_scan" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnImport"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/tickets_import" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

@@ -30,11 +30,22 @@ class TicketsFragment : Fragment() {
             if (saved) viewModel.upload(scanUri())
         }
 
+    private val pickImage =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) viewModel.upload(uri)   // null = user cancelled
+        }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentTicketsBinding.inflate(inflater, container, false)
+        binding.btnImport.setOnClickListener {
+            pickImage.launch(
+                androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
         return binding.root
+
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -71,6 +82,7 @@ class TicketsFragment : Fragment() {
         binding.progress.isVisible = state.loading || state.uploading
         binding.tvEmpty.isVisible = !state.loading && state.tickets.isEmpty()
         binding.btnScan.isEnabled = !state.uploading
+        binding.btnImport.isEnabled = !state.uploading
     }
 
     /** Same file every time: no state to lose if Android kills us while the camera is open. */

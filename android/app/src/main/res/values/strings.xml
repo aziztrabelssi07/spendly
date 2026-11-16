@@ -44,4 +44,6 @@
     <string name="ticket_status_in_progress">In progress</string>
     <string name="ticket_status_done">Done</string>
     <string name="ticket_status_failed">Failed</string>
+
+    <string name="tickets_import">Import from gallery</string>
 </resources>
