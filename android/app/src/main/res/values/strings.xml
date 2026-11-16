@@ -34,4 +34,14 @@
     <string name="error_session_expired">Your session has expired. Please log in again.</string>
     <string name="error_load_currencies">Could not load the currencies (%1$d)</string>
     <string name="error_load_languages">Could not load the languages (%1$d)</string>
+
+    <string name="home_tickets">My tickets</string>
+    <string name="tickets_title">Tickets</string>
+    <string name="tickets_scan">Scan a ticket</string>
+    <string name="tickets_empty">No tickets yet. Scan your first one!</string>
+    <string name="tickets_error_network">Cannot reach the server. Check your connection.</string>
+    <string name="tickets_error_generic">Something went wrong. Please try again.</string>
+    <string name="ticket_status_in_progress">In progress</string>
+    <string name="ticket_status_done">Done</string>
+    <string name="ticket_status_failed">Failed</string>
 </resources>

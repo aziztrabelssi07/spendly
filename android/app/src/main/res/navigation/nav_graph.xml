@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_graph"
     app:startDestination="@id/loginFragment">
 
@@ -28,4 +29,10 @@
         android:id="@+id/languageFragment"
         android:name="com.spendly.app.ui.language.LanguageFragment"
         android:label="Language" />
+
+    <fragment
+        android:id="@+id/ticketsFragment"
+        android:name="com.spendly.app.ui.tickets.TicketsFragment"
+        android:label="@string/tickets_title"
+        tools:layout="@layout/fragment_tickets" />
 </navigation>

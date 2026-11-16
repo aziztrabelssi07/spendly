@@ -41,4 +41,14 @@
     <string name="error_session_expired">Votre session a expiré. Veuillez vous reconnecter.</string>
     <string name="error_load_currencies">Impossible de charger les devises (%1$d)</string>
     <string name="error_load_languages">Impossible de charger les langues (%1$d)</string>
+
+    <string name="home_tickets">Mes tickets</string>
+    <string name="tickets_title">Tickets</string>
+    <string name="tickets_scan">Scanner un ticket</string>
+    <string name="tickets_empty">Aucun ticket pour le moment. Scannez le premier !</string>
+    <string name="tickets_error_network">Impossible de joindre le serveur. Vérifiez votre connexion.</string>
+    <string name="tickets_error_generic">Une erreur est survenue. Veuillez réessayer.</string>
+    <string name="ticket_status_in_progress">En cours</string>
+    <string name="ticket_status_done">Terminé</string>
+    <string name="ticket_status_failed">Échec</string>
 </resources>

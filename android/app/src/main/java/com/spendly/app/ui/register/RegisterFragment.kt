@@ -54,7 +54,7 @@ class RegisterFragment : Fragment() {
     }
 
     private fun render(state: RegisterUiState) {
-        binding.errorText.text = state.errorMessage
+        binding.errorText.text = state.errorMessage?.asString(requireContext()).orEmpty()
         binding.errorText.visibility =
             if (state.errorMessage == null) View.GONE else View.VISIBLE
 

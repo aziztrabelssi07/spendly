@@ -3,6 +3,10 @@ spring:
     url: jdbc:postgresql://localhost:5432/spendly
     username: spendly_user
     password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
   jpa:
     hibernate:
       ddl-auto: validate
@@ -12,3 +16,6 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiration-days: 7
+  storage:
+    dir: ${STORAGE_DIR:uploads}
+

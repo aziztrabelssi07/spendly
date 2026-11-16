@@ -67,7 +67,7 @@ class LanguageFragment : Fragment() {
         binding.progress.visibility = if (state.isLoadingList) View.VISIBLE else View.GONE
         binding.languageLayout.isEnabled = state.languages.isNotEmpty() && !state.isSaving
 
-        binding.errorText.text = state.errorMessage
+        binding.errorText.text = state.errorMessage as CharSequence?
         binding.errorText.visibility =
             if (state.errorMessage == null) View.GONE else View.VISIBLE
 

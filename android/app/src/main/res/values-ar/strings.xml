@@ -41,4 +41,14 @@
     <string name="error_session_expired">انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.</string>
     <string name="error_load_currencies">تعذّر تحميل العملات (%1$d)</string>
     <string name="error_load_languages">تعذّر تحميل اللغات (%1$d)</string>
+
+    <string name="home_tickets">تذاكري</string>
+    <string name="tickets_title">التذاكر</string>
+    <string name="tickets_scan">مسح تذكرة</string>
+    <string name="tickets_empty">لا توجد تذاكر بعد. امسح تذكرتك الأولى!</string>
+    <string name="tickets_error_network">تعذّر الاتصال بالخادم. تحقّق من اتصالك.</string>
+    <string name="tickets_error_generic">حدث خطأ ما. حاول مرة أخرى.</string>
+    <string name="ticket_status_in_progress">قيد المعالجة</string>
+    <string name="ticket_status_done">مكتمل</string>
+    <string name="ticket_status_failed">فشل</string>
 </resources>

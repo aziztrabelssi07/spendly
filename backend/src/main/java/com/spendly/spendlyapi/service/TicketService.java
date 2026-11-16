@@ -1,0 +1,47 @@
+package com.spendly.spendlyapi.service;
+
+import com.spendly.spendlyapi.dto.TicketResponse;
+import com.spendly.spendlyapi.entity.Ticket;
+import com.spendly.spendlyapi.repository.TicketRepository;
+import com.spendly.spendlyapi.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class TicketService {
+
+    private final TicketRepository ticketRepository;
+    private final UserRepository userRepository;
+    private final StorageService storageService;
+
+    @Transactional
+    public TicketResponse create(Long userId, MultipartFile image) {
+        String path = storageService.store(userId, image);
+        try {
+            Ticket ticket = new Ticket(userRepository.getReferenceById(userId));
+            ticket.addImage(path);
+            return TicketResponse.from(ticketRepository.save(ticket));
+        } catch (RuntimeException e) {
+            storageService.deleteQuietly(path); // no orphan file if the DB insert fails
+            throw e;
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<TicketResponse> list(Long userId) {
+        return ticketRepository.findByUserIdOrderByScanDateDesc(userId)
+                .stream().map(TicketResponse::from).toList();
+    }
+
+    Ticket find(Long userId, Long ticketId) {
+        return ticketRepository.findByIdAndUserId(ticketId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
+    }
+}
