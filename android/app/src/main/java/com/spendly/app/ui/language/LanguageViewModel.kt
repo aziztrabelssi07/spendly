@@ -3,10 +3,12 @@ package com.spendly.app.ui.language
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.spendly.app.R
 import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.LanguageResponse
 import com.spendly.app.data.model.UpdateLanguageRequest
+import com.spendly.app.ui.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +21,7 @@ data class LanguageUiState(
     val selectedCode: String? = null,
     val isLoadingList: Boolean = true,
     val isSaving: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 )
 
 class LanguageViewModel(application: Application) : AndroidViewModel(application) {
@@ -45,16 +47,13 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
                     _uiState.update {
                         it.copy(
                             isLoadingList = false,
-                            errorMessage = "Could not load the languages (${response.code()})"
+                            errorMessage = UiText(R.string.error_load_languages, listOf(response.code()))
                         )
                     }
                 }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(
-                        isLoadingList = false,
-                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                    )
+                    it.copy(isLoadingList = false, errorMessage = UiText(R.string.error_network))
                 }
             }
         }
@@ -84,10 +83,7 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(isSaving = false) }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                    )
+                    it.copy(isSaving = false, errorMessage = UiText(R.string.error_network))
                 }
             }
         }
@@ -102,9 +98,9 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
             it.copy(
                 isSaving = false,
                 errorMessage = if (httpCode == 401) {
-                    "Your session has expired. Please log in again."
+                    UiText(R.string.error_session_expired)
                 } else {
-                    "Server error ($httpCode)"
+                    UiText(R.string.error_server, listOf(httpCode))
                 }
             )
         }

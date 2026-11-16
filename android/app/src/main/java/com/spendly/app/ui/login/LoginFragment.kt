@@ -53,7 +53,7 @@ class LoginFragment : Fragment() {
     }
 
     private fun render(state: LoginUiState) {
-        binding.errorText.text = state.errorMessage
+        binding.errorText.text = state.errorMessage?.asString(requireContext())
         binding.errorText.visibility =
             if (state.errorMessage == null) View.GONE else View.VISIBLE
 

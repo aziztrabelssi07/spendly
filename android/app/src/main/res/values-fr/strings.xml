@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spendly</string>
+
+    <string name="login_title">Connexion</string>
+    <string name="email">E-mail</string>
+    <string name="password">Mot de passe</string>
+    <string name="login_button">Se connecter</string>
+    <string name="logging_in">Connexion…</string>
+    <string name="go_to_register">Pas de compte ? S’inscrire</string>
+
+    <string name="welcome">Bienvenue, %1$s</string>
+    <string name="logout">Se déconnecter</string>
+
+    <string name="register_title">Créez votre compte</string>
+    <string name="name">Nom</string>
+    <string name="password_hint_register">Mot de passe (8 caractères minimum)</string>
+    <string name="register_button">S’inscrire</string>
+    <string name="registering">Inscription…</string>
+    <string name="account_created">Compte créé ! Vous pouvez maintenant vous connecter.</string>
+    <string name="go_to_login">Vous avez déjà un compte ? Se connecter</string>
+
+    <string name="setup_title">Choisissez votre devise</string>
+    <string name="setup_subtitle">Choisissez la devise que Spendly utilisera pour vos dépenses.</string>
+    <string name="currency">Devise</string>
+    <string name="continue_button">Continuer</string>
+    <string name="saving">Enregistrement…</string>
+    <string name="try_again">Réessayer</string>
+
+    <string name="language_setup_title">Choisissez votre langue</string>
+    <string name="language_setup_subtitle">Choisissez la langue que Spendly doit utiliser.</string>
+    <string name="language">Langue</string>
+
+    <string name="error_enter_credentials">Veuillez saisir votre e-mail et votre mot de passe</string>
+    <string name="error_wrong_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="error_check_credentials">Veuillez vérifier votre e-mail et votre mot de passe</string>
+    <string name="error_email_taken">Cet e-mail est déjà utilisé</string>
+    <string name="error_check_register_details">Veuillez vérifier vos informations (mot de passe : 8 caractères minimum)</string>
+    <string name="error_server">Erreur du serveur (%1$d)</string>
+    <string name="error_network">Impossible de joindre le serveur. Vérifiez votre connexion Wi-Fi.</string>
+    <string name="error_session_expired">Votre session a expiré. Veuillez vous reconnecter.</string>
+    <string name="error_load_currencies">Impossible de charger les devises (%1$d)</string>
+    <string name="error_load_languages">Impossible de charger les langues (%1$d)</string>
+</resources>

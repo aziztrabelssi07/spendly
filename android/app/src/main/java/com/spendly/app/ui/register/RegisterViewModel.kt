@@ -2,8 +2,10 @@ package com.spendly.app.ui.register
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.spendly.app.R
 import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.model.RegisterRequest
+import com.spendly.app.ui.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +18,7 @@ data class RegisterUiState(
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: String? = null,
+    val errorMessage: UiText? = null,
     val isRegistered: Boolean = false
 )
 
@@ -53,18 +55,15 @@ class RegisterViewModel : ViewModel() {
                     _uiState.update { it.copy(isLoading = false, isRegistered = true) }
                 } else {
                     val message = when (response.code()) {
-                        409 -> "This email is already registered"
-                        400 -> "Please check your details (password: 8 characters minimum)"
-                        else -> "Server error (${response.code()})"
+                        409 -> UiText(R.string.error_email_taken)
+                        400 -> UiText(R.string.error_check_register_details)
+                        else -> UiText(R.string.error_server, listOf(response.code()))
                     }
                     _uiState.update { it.copy(isLoading = false, errorMessage = message) }
                 }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                    )
+                    it.copy(isLoading = false, errorMessage = UiText(R.string.error_network))
                 }
             }
         }

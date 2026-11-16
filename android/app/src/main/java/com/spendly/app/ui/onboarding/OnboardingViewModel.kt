@@ -3,10 +3,12 @@ package com.spendly.app.ui.onboarding
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.spendly.app.R
 import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.CurrencyResponse
 import com.spendly.app.data.model.UpdateCurrencyRequest
+import com.spendly.app.ui.UiText
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +24,7 @@ data class OnboardingUiState(
     val selectedCode: String? = null,
     val isLoadingList: Boolean = true,
     val isSaving: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 )
 
 class OnboardingViewModel(application: Application) : AndroidViewModel(application) {
@@ -52,16 +54,13 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
                     _uiState.update {
                         it.copy(
                             isLoadingList = false,
-                            errorMessage = "Could not load the currencies (${response.code()})"
+                            errorMessage = UiText(R.string.error_load_currencies, listOf(response.code()))
                         )
                     }
                 }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(
-                        isLoadingList = false,
-                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                    )
+                    it.copy(isLoadingList = false, errorMessage = UiText(R.string.error_network))
                 }
             }
         }
@@ -85,10 +84,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
                 }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(
-                        isSaving = false,
-                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                    )
+                    it.copy(isSaving = false, errorMessage = UiText(R.string.error_network))
                 }
             }
         }
@@ -103,9 +99,9 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
             it.copy(
                 isSaving = false,
                 errorMessage = if (httpCode == 401) {
-                    "Your session has expired. Please log in again."
+                    UiText(R.string.error_session_expired)
                 } else {
-                    "Server error ($httpCode)"
+                    UiText(R.string.error_server, listOf(httpCode))
                 }
             )
         }

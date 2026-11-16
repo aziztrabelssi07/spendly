@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spendly</string>
+
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="email">البريد الإلكتروني</string>
+    <string name="password">كلمة المرور</string>
+    <string name="login_button">تسجيل الدخول</string>
+    <string name="logging_in">جارٍ تسجيل الدخول...</string>
+    <string name="go_to_register">ليس لديك حساب؟ أنشئ حسابًا</string>
+
+    <string name="welcome">مرحبًا، %1$s</string>
+    <string name="logout">تسجيل الخروج</string>
+
+    <string name="register_title">أنشئ حسابك</string>
+    <string name="name">الاسم</string>
+    <string name="password_hint_register">كلمة المرور (8 أحرف على الأقل)</string>
+    <string name="register_button">إنشاء حساب</string>
+    <string name="registering">جارٍ إنشاء الحساب...</string>
+    <string name="account_created">تم إنشاء الحساب! يمكنك الآن تسجيل الدخول.</string>
+    <string name="go_to_login">لديك حساب بالفعل؟ سجّل الدخول</string>
+
+    <string name="setup_title">اختر عملتك</string>
+    <string name="setup_subtitle">اختر العملة التي سيستخدمها Spendly لمصاريفك.</string>
+    <string name="currency">العملة</string>
+    <string name="continue_button">متابعة</string>
+    <string name="saving">جارٍ الحفظ...</string>
+    <string name="try_again">إعادة المحاولة</string>
+
+    <string name="language_setup_title">اختر لغتك</string>
+    <string name="language_setup_subtitle">اختر اللغة التي تريد أن يستخدمها Spendly.</string>
+    <string name="language">اللغة</string>
+
+    <string name="error_enter_credentials">يرجى إدخال بريدك الإلكتروني وكلمة المرور</string>
+    <string name="error_wrong_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
+    <string name="error_check_credentials">يرجى التحقق من بريدك الإلكتروني وكلمة المرور</string>
+    <string name="error_email_taken">هذا البريد الإلكتروني مسجّل بالفعل</string>
+    <string name="error_check_register_details">يرجى التحقق من بياناتك (كلمة المرور: 8 أحرف على الأقل)</string>
+    <string name="error_server">خطأ في الخادم (%1$d)</string>
+    <string name="error_network">تعذّر الاتصال بالخادم. تحقق من اتصال الواي فاي.</string>
+    <string name="error_session_expired">انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.</string>
+    <string name="error_load_currencies">تعذّر تحميل العملات (%1$d)</string>
+    <string name="error_load_languages">تعذّر تحميل اللغات (%1$d)</string>
+</resources>

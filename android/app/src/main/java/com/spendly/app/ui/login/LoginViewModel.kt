@@ -3,9 +3,11 @@ package com.spendly.app.ui.login
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.spendly.app.R
 import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.LoginRequest
+import com.spendly.app.ui.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +19,7 @@ data class LoginUiState(
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: UiText? = null
 )
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
@@ -38,7 +40,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun login() {
         val current = _uiState.value
         if (current.email.isBlank() || current.password.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Please enter your email and password") }
+            _uiState.update { it.copy(errorMessage = UiText(R.string.error_enter_credentials)) }
             return
         }
         viewModelScope.launch {
@@ -53,18 +55,15 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                     _uiState.update { it.copy(isLoading = false) }
                 } else {
                     val message = when (response.code()) {
-                        401 -> "Wrong email or password"
-                        400 -> "Please check your email and password"
-                        else -> "Server error (${response.code()})"
+                        401 -> UiText(R.string.error_wrong_credentials)
+                        400 -> UiText(R.string.error_check_credentials)
+                        else -> UiText(R.string.error_server, listOf(response.code()))
                     }
                     _uiState.update { it.copy(isLoading = false, errorMessage = message) }
                 }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = "Cannot reach the server. Check your Wi-Fi."
-                    )
+                    it.copy(isLoading = false, errorMessage = UiText(R.string.error_network))
                 }
             }
         }

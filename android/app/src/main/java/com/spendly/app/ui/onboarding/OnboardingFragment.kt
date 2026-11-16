@@ -75,7 +75,7 @@ class OnboardingFragment : Fragment() {
         binding.progress.visibility = if (state.isLoadingList) View.VISIBLE else View.GONE
         binding.currencyLayout.isEnabled = state.currencies.isNotEmpty() && !state.isSaving
 
-        binding.errorText.text = state.errorMessage
+        binding.errorText.text = state.errorMessage?.asString(requireContext())
         binding.errorText.visibility =
             if (state.errorMessage == null) View.GONE else View.VISIBLE
 
