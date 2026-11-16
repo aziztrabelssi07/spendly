@@ -1,6 +1,7 @@
 package com.spendly.spendlyapi.service;
 
 import com.spendly.spendlyapi.dto.TicketResponse;
+import com.spendly.spendlyapi.entity.ReceiptImage;
 import com.spendly.spendlyapi.entity.Ticket;
 import com.spendly.spendlyapi.repository.TicketRepository;
 import com.spendly.spendlyapi.repository.UserRepository;
@@ -55,5 +56,26 @@ public class TicketService {
     public Path imagePath(Long userId, Long ticketId) {
         Ticket ticket = find(userId, ticketId);
         return storageService.resolve(ticket.getImages().get(0).getFilePath());
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> imagePaths(Long ticketId) {
+        return ticketRepository.findById(ticketId).orElseThrow()
+                .getImages().stream().map(ReceiptImage::getFilePath).toList();
+    }
+
+    @Transactional
+    public void markDone(Long ticketId, String text) {
+        Ticket ticket = ticketRepository.findById(ticketId).orElseThrow();
+        if (text == null || text.isBlank()) {
+            ticket.markFailed();          // nothing readable = failure the user can retry
+        } else {
+            ticket.markDone(text.strip());
+        }
+    }
+
+    @Transactional
+    public void markFailed(Long ticketId) {
+        ticketRepository.findById(ticketId).ifPresent(Ticket::markFailed);
     }
 }

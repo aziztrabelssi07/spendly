@@ -1,5 +1,5 @@
 package com.spendly.app.ui.tickets
-
+import com.spendly.app.databinding.FragmentTicketDetailBinding
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,7 +11,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
-import com.spendly.app.databinding.FragmentTicketDetailBinding
 import kotlinx.coroutines.launch
 
 class TicketDetailFragment : Fragment() {
@@ -30,10 +29,16 @@ class TicketDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.state.collect(::render) }
+                launch {
+                    viewModel.state.collect(::render)
+                }
                 launch {
                     viewModel.errors.collect {
-                        Snackbar.make(binding.root, it.asString(requireContext()), Snackbar.LENGTH_LONG).show()
+                        Snackbar.make(
+                            binding.root,
+                            it.asString(requireContext()),
+                            Snackbar.LENGTH_LONG
+                        ).show()
                     }
                 }
             }
@@ -54,6 +59,10 @@ class TicketDetailFragment : Fragment() {
         binding.progress.isVisible = state.loading || state.image == null
         binding.ivTicket.setImageBitmap(state.image)
         binding.tvScanDate.text = state.ticket?.scanDateText().orEmpty()
+
+        val done = state.ticket?.extractionStatus == "DONE"
+        binding.tvOcrTitle.isVisible = done
+        binding.tvOcrText.text = if (done) state.ticket?.ocrText.orEmpty() else ""
     }
 
     override fun onDestroyView() {

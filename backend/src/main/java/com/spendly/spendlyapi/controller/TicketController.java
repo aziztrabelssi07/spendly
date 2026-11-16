@@ -2,6 +2,7 @@
 package com.spendly.spendlyapi.controller;
 
 import com.spendly.spendlyapi.dto.TicketResponse;
+import com.spendly.spendlyapi.service.TicketOcrWorker;
 import com.spendly.spendlyapi.service.TicketService;
 import lombok.RequiredArgsConstructor;
 
@@ -28,6 +29,7 @@ import java.util.List;
 public class TicketController {
 
     private final TicketService ticketService;
+    private final TicketOcrWorker ocrWorker;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<TicketResponse> upload(
@@ -35,6 +37,8 @@ public class TicketController {
             @RequestParam("image") MultipartFile image) {
 
         TicketResponse ticket = ticketService.create(userId(jwt), image);
+
+        ocrWorker.process(ticket.id());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(ticket);
     }
