@@ -45,18 +45,29 @@ class TicketsFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
         _binding = FragmentTicketsBinding.inflate(inflater, container, false)
-        binding.btnImport.setOnClickListener {
-            pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }
+        binding.btnImport.setOnClickListener { startImport() }
         return binding.root
+    }
+
+    private fun startScan() {
+        File(requireContext().cacheDir, "scans/current.jpg").delete()
+        takePicture.launch(scanUri())
+    }
+
+    private fun startImport() {
+        pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         binding.rvTickets.adapter = adapter
-        binding.btnScan.setOnClickListener {
-            File(requireContext().cacheDir, "scans/current.jpg").delete()
-            takePicture.launch(scanUri())
+        binding.btnScan.setOnClickListener { startScan() }
+
+        // Coming from the home buttons: start the camera / gallery straight away, only once
+        when (arguments?.getString(ARG_ACTION)) {
+            ACTION_SCAN -> startScan()
+            ACTION_IMPORT -> startImport()
         }
+        arguments?.remove(ARG_ACTION)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -121,5 +132,11 @@ class TicketsFragment : Fragment() {
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    companion object {
+        const val ARG_ACTION = "action"
+        const val ACTION_SCAN = "scan"
+        const val ACTION_IMPORT = "import"
     }
 }

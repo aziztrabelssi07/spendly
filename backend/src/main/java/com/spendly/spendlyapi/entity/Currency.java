@@ -30,4 +30,6 @@ public class Currency {
 
     @Column(nullable = false)
     private boolean active;
+
+
 }

@@ -17,6 +17,7 @@ data class RegisterUiState(
     val name: String = "",
     val email: String = "",
     val password: String = "",
+    val confirmPassword: String = "",
     val isLoading: Boolean = false,
     val errorMessage: UiText? = null,
     val isRegistered: Boolean = false
@@ -39,8 +40,16 @@ class RegisterViewModel : ViewModel() {
         _uiState.update { it.copy(password = value, errorMessage = null, isRegistered = false) }
     }
 
+    fun onConfirmPasswordChange(value: String) {
+        _uiState.update { it.copy(confirmPassword = value, errorMessage = null, isRegistered = false) }
+    }
+
     fun register() {
         val current = _uiState.value
+        if (current.password != current.confirmPassword) {
+            _uiState.update { it.copy(errorMessage = UiText(R.string.error_passwords_mismatch)) }
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, isRegistered = false) }
             try {

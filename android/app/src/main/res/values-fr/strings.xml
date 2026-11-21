@@ -15,20 +15,21 @@
     <string name="register_title">Créez votre compte</string>
     <string name="name">Nom</string>
     <string name="password_hint_register">Mot de passe (8 caractères minimum)</string>
+    <string name="confirm_password_hint">Confirmer le mot de passe</string>
     <string name="register_button">S’inscrire</string>
     <string name="registering">Inscription…</string>
     <string name="account_created">Compte créé ! Vous pouvez maintenant vous connecter.</string>
     <string name="go_to_login">Vous avez déjà un compte ? Se connecter</string>
 
-    <string name="setup_title">Choisissez votre devise</string>
-    <string name="setup_subtitle">Choisissez la devise que Spendly utilisera pour vos dépenses.</string>
+    <string name="setup_title">Personnalisez votre expérience</string>
+    <string name="setup_subtitle">Choisissez votre devise de base. Elle sera utilisée pour les tickets sans devise détectée.</string>
     <string name="currency">Devise</string>
     <string name="continue_button">Continuer</string>
     <string name="saving">Enregistrement…</string>
     <string name="try_again">Réessayer</string>
 
     <string name="language_setup_title">Choisissez votre langue</string>
-    <string name="language_setup_subtitle">Choisissez la langue que Spendly doit utiliser.</string>
+    <string name="language_setup_subtitle">Choisissez la langue des menus, alertes et catégories.</string>
     <string name="language">Langue</string>
 
     <string name="error_enter_credentials">Veuillez saisir votre e-mail et votre mot de passe</string>
@@ -36,6 +37,7 @@
     <string name="error_check_credentials">Veuillez vérifier votre e-mail et votre mot de passe</string>
     <string name="error_email_taken">Cet e-mail est déjà utilisé</string>
     <string name="error_check_register_details">Veuillez vérifier vos informations (mot de passe : 8 caractères minimum)</string>
+    <string name="error_passwords_mismatch">Les mots de passe ne correspondent pas</string>
     <string name="error_server">Erreur du serveur (%1$d)</string>
     <string name="error_network">Impossible de joindre le serveur. Vérifiez votre connexion Wi-Fi.</string>
     <string name="error_session_expired">Votre session a expiré. Veuillez vous reconnecter.</string>
@@ -60,8 +62,224 @@
     <string name="ticket_retry">Réessayer</string>
 
     <string name="nav_home">Accueil</string>
-    <string name="nav_tickets">Tickets</string>
+    <string name="nav_setup">Configuration</string>
+    <string name="nav_tickets">Scanner</string>
     <string name="tickets_subtitle">Scannez ou importez un ticket pour commencer</string>
     <string name="tickets_uploading">Envoi en cours…</string>
     <string name="hero_tagline">Scannez. Suivez. Comprenez vos dépenses.</string>
+
+    <string name="expense_title">Données extraites</string>
+    <string name="expense_merchant_unknown">Commerçant inconnu</string>
+    <string name="expense_date_missing">Date introuvable</string>
+    <string name="expense_items">Articles</string>
+    <string name="expense_tax">Taxes</string>
+    <string name="expense_total">Total</string>
+    <string name="expense_not_found">Introuvable</string>
+
+    <!-- Sprint 3: category, review, validation -->
+    <string name="expense_category">Catégorie</string>
+    <string name="expense_status_pending">En attente</string>
+    <string name="expense_status_validated">Validée</string>
+    <string name="expense_review_button">Vérifier et valider</string>
+    <string name="expense_inconsistent_short">Le total ne correspond pas aux articles et aux taxes. Veuillez le vérifier.</string>
+
+    <string name="review_title">Vérifiez votre dépense</string>
+    <string name="review_subtitle">Corrigez ce que le scan a mal lu, puis validez.</string>
+    <string name="review_merchant">Commerçant</string>
+    <string name="review_date">Date</string>
+    <string name="review_item_name">Article</string>
+    <string name="review_item_qty">Qté</string>
+    <string name="review_item_price">Prix unitaire</string>
+    <string name="review_remove_item">Retirer l’article</string>
+    <string name="review_add_item">Ajouter un article</string>
+    <string name="review_save">Valider et enregistrer</string>
+    <string name="review_saving">Enregistrement…</string>
+    <string name="review_warning">Le total ne correspond pas aux articles plus les taxes. Vérifiez les montants avant d’enregistrer.</string>
+    <string name="review_error_total_required">Saisissez le montant total</string>
+    <string name="review_error_date_required">Choisissez la date</string>
+    <string name="review_error_minimum">Un total et une date sont obligatoires.</string>
+    <string name="review_error_already_validated">Cette dépense est déjà validée.</string>
+    <string name="review_error_invalid">Certaines valeurs sont invalides. Vérifiez les montants.</string>
+    <string name="review_load_failed">Impossible de charger la dépense.</string>
+
+    <string name="saved_title">Dépense enregistrée</string>
+    <string name="saved_subtitle">Elle est maintenant validée et fait partie de vos dépenses.</string>
+    <string name="saved_scan_another">Scanner un autre ticket</string>
+    <string name="saved_home">Retour à l’accueil</string>
+
+    <!-- Sprint 4: dépenses et statistiques -->
+    <string name="nav_expenses">Dépenses</string>
+    <string name="nav_stats">Statistiques</string>
+    <string name="cancel">Annuler</string>
+
+    <string name="expenses_title">Dépenses</string>
+    <string name="expenses_subtitle">Vos dépenses validées, les plus récentes d’abord.</string>
+    <string name="expenses_empty">Aucune dépense pour l’instant. Scannez un ticket et validez-le pour le voir ici.</string>
+    <string name="expenses_load_failed">Impossible de charger vos dépenses.</string>
+
+    <string name="expense_detail_title">Détails de la dépense</string>
+    <string name="expense_edit">Modifier</string>
+    <string name="expense_delete">Supprimer</string>
+    <string name="expense_delete_title">Supprimer cette dépense ?</string>
+    <string name="expense_delete_message">La dépense et l’image de son ticket seront définitivement supprimées.</string>
+
+    <string name="edit_title">Modifier votre dépense</string>
+    <string name="edit_subtitle">Corrigez ce qui est faux, puis enregistrez.</string>
+    <string name="edit_save">Enregistrer les modifications</string>
+
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_subtitle">Dépenses validées uniquement.</string>
+    <string name="stats_week">Semaine</string>
+    <string name="stats_month">Mois</string>
+    <string name="stats_year">Année</string>
+    <string name="stats_previous">Période précédente</string>
+    <string name="stats_next">Période suivante</string>
+    <string name="stats_total">Total dépensé</string>
+    <string name="stats_by_category">Dépenses par catégorie</string>
+    <string name="stats_empty">Aucune dépense validée sur cette période.</string>
+    <string name="stats_load_failed">Impossible de charger vos statistiques.</string>
+    <plurals name="stats_expense_count">
+        <item quantity="one">%1$d dépense</item>
+        <item quantity="many">%1$d dépenses</item>
+        <item quantity="other">%1$d dépenses</item>
+    </plurals>
+    <string name="saved_view_expenses">Voir mes dépenses</string>
+    <string name="auth_welcome">Bienvenue sur Spendly</string>
+    <string name="auth_tagline">Un suivi des dépenses simple et sans stress</string>
+    <string name="auth_tab_register">Créer un compte</string>
+    <string name="auth_tab_login">Connexion</string>
+    <string name="auth_privacy">Vos données restent privées et visibles de vous seul</string>
+    <string name="setup_back">Retour</string>
+    <string name="setup_label">Configuration Spendly</string>
+    <string name="setup_step_currency">Étape 2 sur 2 • Devise</string>
+    <string name="setup_step_language">Étape 1 sur 2 • Langue</string>
+    <string name="setup_next">Étape suivante</string>
+    <string name="setup_almost_ready">Presque prêt</string>
+    <string name="setup_complete">Dernière étape</string>
+    <string name="setup_badge_preferences">Préférences</string>
+    <string name="setup_badge_language">Langue</string>
+    <string name="setup_search_currency">Rechercher une devise…</string>
+    <string name="setup_section_currency">Devise de base</string>
+    <string name="setup_search_language">Rechercher une langue…</string>
+    <string name="setup_section_language">Langue de l’application</string>
+    <string name="language_rtl">RTL</string>
+    <string name="language_finish">Terminer la configuration</string>
+    <string name="home_pulse">Voici le point sur vos finances pour %1$s</string>
+    <string name="home_month_spending">Dépenses de %1$s</string>
+    <string name="home_days_left">%1$d j restants</string>
+    <string name="home_total_caption">Total des dépenses enregistrées ce cycle</string>
+    <string name="home_budget_used">%1$d%% du budget utilisé</string>
+    <string name="home_budget_cap">Plafond : %1$s</string>
+    <string name="home_notifications">Notifications</string>
+    <string name="home_scan">Scanner un ticket</string>
+    <string name="home_import">Importer une photo</string>
+    <string name="home_pending">En attente</string>
+    <string name="home_pending_empty">Aucune dépense en attente de vérification</string>
+    <string name="home_recent">Transactions récentes</string>
+    <string name="home_total_count">%1$d au total</string>
+    <string name="home_see_all">Tout voir</string>
+    <string name="home_empty_title">Aucune transaction pour l’instant</string>
+    <string name="home_empty_body">Scannez un reçu ou un ticket pour extraire automatiquement les montants et suivre vos dépenses en temps réel.</string>
+    <string name="home_scan_first">Scanner votre premier reçu</string>
+
+    <!-- Sprint 4 : paramètres par compte -->
+    <string name="nav_settings">Paramètres</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_subtitle">Gérez votre langue, votre devise et votre compte.</string>
+    <string name="settings_preferences">PRÉFÉRENCES</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_currency">Devise</string>
+    <string name="settings_logout">Se déconnecter</string>
+    <string name="settings_language_updated">Langue mise à jour</string>
+    <string name="settings_currency_updated">Devise mise à jour</string>
+    <string name="settings_anonymous">Utilisateur Spendly</string>
+
+    <!-- Redesign: scanning, header, search -->
+    <string name="go_back">Retour</string>
+    <string name="scan_title_progress">Analyse du reçu</string>
+    <string name="scan_title_done">Reçu prêt</string>
+    <string name="scan_title_failed">Analyse à vérifier</string>
+    <string name="scan_extracting_title">Extraction des informations…</string>
+    <string name="scan_extracting_body">Lecture du commerçant, de la date et du total.</string>
+    <string name="scan_done_title">Informations extraites</string>
+    <string name="scan_done_body">Vérifiez les détails ci-dessous, puis validez et enregistrez.</string>
+    <string name="scan_done_badge">Prêt à vérifier</string>
+    <string name="scan_failed_title">Impossible de lire ce reçu</string>
+    <string name="scan_failed_body">La photo est peut-être floue ou dans l\'ombre. Relancez l\'analyse ou reprenez la photo.</string>
+    <string name="scan_retake">Reprendre la photo</string>
+    <string name="scan_cta_extracting">Extraction des détails…</string>
+    <string name="scan_cta_review">Vérifier et enregistrer</string>
+    <string name="scan_cta_retry">Relancer l’analyse</string>
+    <string name="expense_scanned_slip">Reçu scanné</string>
+    <string name="expenses_search_hint">Rechercher un commerçant ou une catégorie…</string>
+    <string name="stats_categories_label">Catégories</string>
+
+    <!-- Localized, data-driven redesign labels -->
+    <string name="common_not_available">—</string>
+    <string name="common_percent_complete">%1$d%% terminé</string>
+    <string name="receipt_id_label">ID DU REÇU</string>
+    <string name="receipt_id_format">#%1$d</string>
+    <string name="validated_locked">VALIDÉ &amp; VERROUILLÉ</string>
+    <string name="verified">Vérifié</string>
+    <string name="receipt_attached">Reçu joint</string>
+    <string name="tap_to_inspect">Appuyer pour inspecter</string>
+    <string name="open_full_details">Voir tous les détails</string>
+    <string name="sum_verified_receipt_attached">Total vérifié · reçu joint</string>
+    <string name="category_label_value">Catégorie · %1$s</string>
+    <string name="receipt_attached_category">Reçu joint · %1$s</string>
+    <string name="expense_amount_negative">-%1$s</string>
+    <string name="expense_item_quantity">%1$s × %2$s</string>
+    <string name="expense_total_paid">Montant total payé</string>
+    <string name="expense_original_scan_preview">Aperçu du scan original</string>
+    <string name="expense_inspect_slip">Inspecter le reçu</string>
+    <string name="expense_tip_gratuity">Pourboire</string>
+    <string name="expense_receipt_viewer">Visionneuse de reçu</string>
+    <string name="expense_done_inspecting">Terminer l’inspection</string>
+    <string name="expense_permanent_action">ACTION DÉFINITIVE</string>
+    <string name="expense_delete_confirm">Oui, supprimer</string>
+    <string name="expense_items_subtotal">Sous-total des articles</string>
+    <string name="expense_validated_only">Dépenses validées uniquement</string>
+    <string name="expenses_this_month">CE MOIS-CI</string>
+    <string name="expenses_filter_all_time">Toutes les périodes</string>
+    <string name="expenses_filter_this_month">Ce mois-ci</string>
+    <string name="expenses_filter_tax_deductible">Déductible fiscalement</string>
+    <string name="expenses_filter_receipt_attached">Reçu joint</string>
+    <string name="expenses_section_today">Aujourd’hui</string>
+    <string name="expenses_section_yesterday">Hier</string>
+    <string name="expenses_section_earlier_week">Cette semaine</string>
+    <string name="expenses_section_earlier">Plus ancien</string>
+    <plurals name="expense_line_items">
+        <item quantity="one">%1$d ligne</item>
+        <item quantity="many">%1$d lignes</item>
+        <item quantity="other">%1$d lignes</item>
+    </plurals>
+    <string name="stats_validated_only">Dépenses strictement validées</string>
+    <string name="stats_daily_average">Moyenne quotidienne</string>
+    <string name="stats_breakdown">RÉPARTITION</string>
+    <string name="stats_category_share">%1$s · %2$.0f%%</string>
+    <string name="stats_top_category">Top : %1$s %2$.0f%%</string>
+    <string name="stats_percent_of_total">%1$.0f%% du total</string>
+    <string name="ticket_tap_to_view">Appuyer pour voir le reçu complet</string>
+    <string name="ticket_enter_manually">Saisir manuellement</string>
+    <string name="review_pending_review">EN ATTENTE DE VÉRIFICATION</string>
+    <string name="review_view_scan">Voir le scan</string>
+    <string name="review_discrepancy_check">Vérification des écarts</string>
+    <string name="review_sum_verified">Total vérifié</string>
+    <string name="review_dismiss_notice">Masquer la notice</string>
+    <string name="review_fields_captured">%1$d champs obligatoires sur %2$d renseignés</string>
+    <string name="review_complete_percent">%1$d%% terminé</string>
+    <string name="review_merchant_required">NOM DU COMMERÇANT *</string>
+    <string name="review_transaction_timestamp">DATE DE LA TRANSACTION *</string>
+    <string name="review_itemized_breakdown">Détail des articles</string>
+    <plurals name="review_item_count">
+        <item quantity="one">%1$d article</item>
+        <item quantity="many">%1$d articles</item>
+        <item quantity="other">%1$d articles</item>
+    </plurals>
+    <string name="review_items_subtotal">Sous-total des articles</string>
+    <string name="review_estimated_tax">Taxe estimée</string>
+    <string name="review_total_expense">TOTAL DES DÉPENSES</string>
+    <string name="review_retake">Reprendre</string>
+    <string name="review_original_scan">Scan du reçu original</string>
+    <string name="review_done_viewing">Terminer la consultation</string>
 </resources>

@@ -66,13 +66,8 @@ public class TicketService {
     }
 
     @Transactional
-    public void markDone(Long ticketId, String text) {
-        Ticket ticket = ticketRepository.findById(ticketId).orElseThrow();
-        if (text == null || text.isBlank()) {
-            ticket.markFailed();          // nothing readable = failure the user can retry
-        } else {
-            ticket.markDone(text.strip());
-        }
+    public void saveOcrText(Long ticketId, String text) {
+        ticketRepository.findById(ticketId).orElseThrow().saveOcrText(text);
     }
 
     @Transactional

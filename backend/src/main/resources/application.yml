@@ -21,4 +21,9 @@ app:
   ocr:
     tessdata-path: ${TESSDATA_PATH:C:/dev/tessdata}
     languages: eng+fra+ara
+  ai:
+    api-key: ${GEMINI_API_KEY:}
+    model: gemini-3.8-flash
+    fallback-model: ${GEMINI_FALLBACK_MODEL:}
+    base-url: https://generativelanguage.googleapis.com
 

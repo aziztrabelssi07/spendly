@@ -2,27 +2,28 @@
 <resources>
     <style name="Theme.Spendly" parent="Theme.Material3.Light.NoActionBar">
         <!-- Colors -->
-        <item name="colorPrimary">@color/navy_900</item>
+        <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/navy_100</item>
-        <item name="colorOnPrimaryContainer">@color/navy_900</item>
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/navy_900</item>
+        <item name="colorPrimaryContainer">@color/primary_fixed</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_fixed</item>
+        <item name="colorSecondary">@color/primary_container</item>
+        <item name="colorOnSecondary">@color/white</item>
         <item name="colorSecondaryContainer">@color/accent_light</item>
         <item name="colorOnSecondaryContainer">@color/navy_900</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="colorSurfaceContainerLowest">@color/surface</item>
-        <item name="colorSurfaceContainerLow">@color/surface</item>
-        <item name="colorSurfaceContainer">@color/surface</item>
-        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
         <item name="colorOutline">@color/outline</item>
         <item name="colorError">@color/danger</item>
         <item name="android:colorBackground">@color/app_background</item>
         <item name="android:windowBackground">@color/app_background</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@color/app_background</item>
-        <item name="android:navigationBarColor">@color/surface</item>
+        <item name="android:navigationBarColor">@color/app_background</item>
 
         <!-- Shapes: rounded everywhere -->
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Spendly.Small</item>
@@ -30,8 +31,8 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Spendly.Card</item>
 
         <!-- Typography -->
-        <item name="android:fontFamily">@font/poppins_regular</item>
-        <item name="fontFamily">@font/poppins_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Spendly.Headline</item>
         <item name="textAppearanceTitleLarge">@style/TextAppearance.Spendly.TitleLarge</item>
         <item name="textAppearanceTitleMedium">@style/TextAppearance.Spendly.TitleMedium</item>
@@ -55,7 +56,7 @@
     </style>
     <style name="ShapeAppearance.Spendly.Button" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">14dp</item>
+        <item name="cornerSize">16dp</item>
     </style>
     <style name="ShapeAppearance.Spendly.Card" parent="">
         <item name="cornerFamily">rounded</item>
@@ -64,26 +65,26 @@
 
     <!-- Text appearances -->
     <style name="TextAppearance.Spendly.Headline" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:textColor">@color/navy_900</item>
     </style>
     <style name="TextAppearance.Spendly.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
     </style>
     <style name="TextAppearance.Spendly.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
     </style>
     <style name="TextAppearance.Spendly.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
-        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
     </style>
     <style name="TextAppearance.Spendly.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:fontFamily">@font/poppins_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
     </style>
     <style name="TextAppearance.Spendly.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:fontFamily">@font/poppins_regular</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
     </style>
     <style name="TextAppearance.Spendly.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
-        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
     </style>
 
     <!-- Buttons -->
@@ -110,10 +111,13 @@
     <!-- Text fields: white fill, rounded outline -->
     <style name="Widget.Spendly.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/surface</item>
-        <item name="boxCornerRadiusTopStart">14dp</item>
-        <item name="boxCornerRadiusTopEnd">14dp</item>
-        <item name="boxCornerRadiusBottomStart">14dp</item>
-        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="hintTextColor">@color/primary</item>
+        <item name="startIconTint">@color/text_secondary</item>
     </style>
 
     <!-- Bottom navigation -->
@@ -126,5 +130,101 @@
     </style>
     <style name="Widget.Spendly.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/accent_light</item>
+    </style>
+
+    <!-- Auth segmented switcher -->
+    <style name="Widget.Spendly.Segment" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+    </style>
+
+    <!-- Small uppercase label -->
+    <style name="TextAppearance.Spendly.Overline" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Soft filled text fields used by the review form -->
+    <style name="Widget.Spendly.TextInput.Soft" parent="Widget.Spendly.TextInput">
+        <item name="boxBackgroundColor">@color/surface_container_low</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">@color/primary</item>
+    </style>
+    <style name="Widget.Spendly.TextInput.Soft.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/surface_container_low</item>
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">@color/primary</item>
+    </style>
+
+    <!-- Week / Month / Year segmented control -->
+    <style name="Widget.Spendly.Button.Segment" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/segment_bg</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Spendly.Small</item>
+    </style>
+
+    <!-- Sprint 5 redesign: Inter + JetBrains Mono typography -->
+    <style name="TextAppearance.Spendly.MonoLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+    <style name="TextAppearance.Spendly.MonoValue" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/jetbrains_mono_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="TextAppearance.Spendly.ScreenTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="ShapeAppearance.Spendly.ButtonRound" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+    <style name="Widget.Spendly.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="backgroundTint">@color/primary</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Spendly.ButtonRound</item>
+    </style>
+    <style name="Widget.Spendly.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="strokeColor">@color/divider</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Spendly.ButtonRound</item>
+    </style>
+    <style name="Widget.Spendly.Button.ErrorSoft" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/danger</item>
+        <item name="backgroundTint">@color/error_container</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Spendly.ButtonRound</item>
     </style>
 </resources>

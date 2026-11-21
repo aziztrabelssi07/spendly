@@ -15,6 +15,8 @@ public class TicketOcrWorker {
     private final TicketService ticketService;
     private final StorageService storageService;
     private final OcrService ocrService;
+    private final ExtractionService extractionService;
+    private final ExpenseService expenseService;
 
 
     @Async
@@ -24,9 +26,15 @@ public class TicketOcrWorker {
             for (String path : ticketService.imagePaths(ticketId)) {
                 text.append(ocrService.read(storageService.resolve(path))).append('\n');
             }
-            ticketService.markDone(ticketId, text.toString());
+            String ocrText = text.toString().strip();
+            if (ocrText.isBlank()) {                       // nothing readable: the user can retry
+                ticketService.markFailed(ticketId);
+                return;
+            }
+            ticketService.saveOcrText(ticketId, ocrText);  // still IN_PROGRESS
+            expenseService.saveExtraction(ticketId, extractionService.extract(ocrText)); // -> DONE
         } catch (Exception | LinkageError e) {
-            log.error("OCR failed for ticket {}", ticketId, e);
+            log.error("Analysis failed for ticket {}", ticketId, e);
             ticketService.markFailed(ticketId);
         }
     }

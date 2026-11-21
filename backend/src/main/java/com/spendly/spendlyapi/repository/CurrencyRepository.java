@@ -10,4 +10,5 @@ public interface CurrencyRepository extends JpaRepository<Currency, Long> {
 
     Optional<Currency> findByCode(String code);
     List<Currency> findByActiveTrueOrderByCodeAsc();
+    Optional<Currency> findByCodeIgnoreCase(String code);
 }

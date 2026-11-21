@@ -1,5 +1,6 @@
 package com.spendly.app.data.api
 
+import com.spendly.app.data.model.ExpenseResponse
 import com.spendly.app.data.model.TicketResponse
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
@@ -25,4 +26,7 @@ interface TicketApi {
 
     @POST("tickets/{id}/retry")
     suspend fun retry(@Path("id") id: Long): TicketResponse
+
+    @GET("tickets/{id}/expense")
+    suspend fun expense(@Path("id") id: Long): ExpenseResponse
 }

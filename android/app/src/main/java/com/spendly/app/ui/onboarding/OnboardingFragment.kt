@@ -4,15 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.fragment.findNavController
 import com.spendly.app.R
-import com.spendly.app.data.model.CurrencyResponse
 import com.spendly.app.databinding.FragmentOnboardingBinding
 import kotlinx.coroutines.launch
 
@@ -23,7 +21,11 @@ class OnboardingFragment : Fragment() {
 
     private val viewModel: OnboardingViewModel by viewModels()
 
-    private var shownCurrencies: List<CurrencyResponse> = emptyList()
+    private val adapter = CurrencyAdapter { viewModel.onCurrencySelected(it.code) }
+
+    /** What the user typed in the search box: filters the cards by code or name. */
+    private var query = ""
+    private var lastState = OnboardingUiState()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,43 +39,28 @@ class OnboardingFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.currencyDropdown.setOnItemClickListener { _, _, position, _ ->
-            viewModel.onCurrencySelected(shownCurrencies[position].code)
+        binding.rvCurrencies.adapter = adapter
+        binding.searchInput.doAfterTextChanged {
+            query = it?.toString().orEmpty().trim()
+            showCards(lastState)
         }
         binding.continueButton.setOnClickListener { viewModel.save() }
         binding.retryButton.setOnClickListener { viewModel.loadCurrencies() }
 
+        // MainActivity routes to the home screen once the setup is complete on the server.
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.uiState.collect { state -> render(state) }
-                }
-                launch {
-                    viewModel.saved.collect {
-                        findNavController().navigate(R.id.languageFragment)
-                    }
-                }
+                viewModel.uiState.collect { state -> render(state) }
             }
         }
     }
 
     private fun render(state: OnboardingUiState) {
-        if (state.currencies != shownCurrencies) {
-            shownCurrencies = state.currencies
-            val labels = state.currencies.map { label(it) }
-            binding.currencyDropdown.setAdapter(
-                ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, labels)
-            )
-        }
-
-        val selected = state.currencies.firstOrNull { it.code == state.selectedCode }
-        val text = selected?.let { label(it) }.orEmpty()
-        if (binding.currencyDropdown.text.toString() != text) {
-            binding.currencyDropdown.setText(text, false)
-        }
+        lastState = state
+        showCards(state)
 
         binding.progress.visibility = if (state.isLoadingList) View.VISIBLE else View.GONE
-        binding.currencyLayout.isEnabled = state.currencies.isNotEmpty() && !state.isSaving
+        binding.rvCurrencies.alpha = if (state.isSaving) 0.6f else 1f
 
         binding.errorText.text = state.errorMessage?.asString(requireContext())
         binding.errorText.visibility =
@@ -88,8 +75,14 @@ class OnboardingFragment : Fragment() {
         )
     }
 
-    private fun label(currency: CurrencyResponse) =
-        "${currency.code} - ${currency.name} (${currency.symbol})"
+    private fun showCards(state: OnboardingUiState) {
+        val shown = if (query.isEmpty()) state.currencies else state.currencies.filter {
+            it.code.contains(query, ignoreCase = true) ||
+                it.name.contains(query, ignoreCase = true) ||
+                it.symbol.contains(query, ignoreCase = true)
+        }
+        adapter.submit(shown, state.selectedCode)
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()

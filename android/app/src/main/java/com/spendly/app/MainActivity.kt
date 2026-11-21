@@ -17,6 +17,7 @@ import androidx.navigation.navOptions
 import com.google.android.material.transition.MaterialFadeThrough
 import com.spendly.app.databinding.ActivityMainBinding
 import com.spendly.app.ui.AppViewModel
+import com.spendly.app.ui.LocaleManager
 import com.spendly.app.ui.SessionState
 import kotlinx.coroutines.launch
 
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private val appViewModel: AppViewModel by viewModels()
+    private var appliedLanguage: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,20 +56,32 @@ class MainActivity : AppCompatActivity() {
         }
 
         // ---- Bottom navigation (only on the main screens) ----
-        val topLevel = setOf(R.id.homeFragment, R.id.ticketsFragment)
+        val topLevel = setOf(
+            R.id.homeFragment, R.id.ticketsFragment, R.id.expensesFragment,
+            R.id.statisticsFragment, R.id.settingsFragment
+        )
 
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            if (navController.currentDestination?.id != item.itemId) {
-                navController.navigate(item.itemId, null, navOptions {
-                    launchSingleTop = true
-                    popUpTo(R.id.homeFragment) { inclusive = false }
-                })
+        // Bar items in order: Scan, Expenses, Home (middle, green), Statistics, Settings
+        val navItems = mapOf(
+            R.id.ticketsFragment to binding.navTickets,
+            R.id.expensesFragment to binding.navExpenses,
+            R.id.homeFragment to binding.navHome,
+            R.id.statisticsFragment to binding.navStatistics,
+            R.id.settingsFragment to binding.navSettings
+        )
+        navItems.forEach { (destinationId, itemView) ->
+            itemView.setOnClickListener {
+                if (navController.currentDestination?.id != destinationId) {
+                    navController.navigate(destinationId, null, navOptions {
+                        launchSingleTop = true
+                        popUpTo(R.id.homeFragment) { inclusive = false }
+                    })
+                }
             }
-            true
         }
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            binding.bottomNav.isVisible = destination.id in topLevel
-            binding.bottomNav.menu.findItem(destination.id)?.isChecked = true
+            binding.bottomBar.isVisible = destination.id in topLevel
+            navItems.forEach { (id, itemView) -> itemView.isSelected = id == destination.id }
         }
 
         // ---- Fade-through transition for every screen ----
@@ -98,13 +112,26 @@ class MainActivity : AppCompatActivity() {
                         SessionState.Loading -> Unit
 
                         is SessionState.LoggedIn -> {
-                            if (state.session.onboardingCompleted) {
+                            val session = state.session
+
+                            // The language picked during the first login drives the whole app.
+                            if (session.languageCode.isNotBlank() &&
+                                session.languageCode != appliedLanguage
+                            ) {
+                                appliedLanguage = session.languageCode
+                                LocaleManager.apply(session.languageCode)
+                            }
+
+                            if (session.onboardingCompleted) {
                                 // Only leave login/register/setup. Never pull the user
                                 // out of Tickets or a ticket detail.
                                 if (inAuth || inSetup) goTo(R.id.homeFragment)
+                            } else if (!session.languageSetupCompleted) {
+                                // First login: language comes before the currency setup.
+                                if (current != R.id.languageFragment) goTo(R.id.languageFragment)
                             } else {
-                                // Setup not done: both setup pages are allowed
-                                if (!inSetup) goTo(R.id.onboardingFragment)
+                                // Language is done, the currency step is next.
+                                if (current != R.id.onboardingFragment) goTo(R.id.onboardingFragment)
                             }
                         }
 

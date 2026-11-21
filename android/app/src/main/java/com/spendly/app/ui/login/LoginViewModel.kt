@@ -51,7 +51,14 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 val body = response.body()
                 if (response.isSuccessful && body != null) {
-                    store.save(body.token, body.user.name, body.user.onboardingCompleted)
+                    store.save(
+                        token = body.token,
+                        name = body.user.name,
+                        onboardingCompleted = body.user.onboardingCompleted,
+                        email = body.user.email.ifBlank { current.email.trim() },
+                        languageCode = body.user.languageCode,
+                        currencyCode = body.user.currencyCode
+                    )
                     _uiState.update { it.copy(isLoading = false) }
                 } else {
                     val message = when (response.code()) {

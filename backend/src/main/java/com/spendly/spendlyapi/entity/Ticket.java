@@ -46,8 +46,11 @@ public class Ticket {
         images.add(new ReceiptImage(this, filePath, images.size() + 1));
     }
 
-    public void markDone(String text) {
-        this.ocrText = text;
+    public void saveOcrText(String text) {
+        this.ocrText = text;          // status stays IN_PROGRESS: the AI step is still to come
+    }
+
+    public void markDone() {
         this.extractionStatus = TicketStatus.DONE;
     }
 

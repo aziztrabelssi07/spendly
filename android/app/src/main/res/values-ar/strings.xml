@@ -15,20 +15,21 @@
     <string name="register_title">أنشئ حسابك</string>
     <string name="name">الاسم</string>
     <string name="password_hint_register">كلمة المرور (8 أحرف على الأقل)</string>
+    <string name="confirm_password_hint">تأكيد كلمة المرور</string>
     <string name="register_button">إنشاء حساب</string>
     <string name="registering">جارٍ إنشاء الحساب...</string>
     <string name="account_created">تم إنشاء الحساب! يمكنك الآن تسجيل الدخول.</string>
     <string name="go_to_login">لديك حساب بالفعل؟ سجّل الدخول</string>
 
-    <string name="setup_title">اختر عملتك</string>
-    <string name="setup_subtitle">اختر العملة التي سيستخدمها Spendly لمصاريفك.</string>
+    <string name="setup_title">خصّص تجربتك</string>
+    <string name="setup_subtitle">اختر عملتك الأساسية. ستُستخدم للتذاكر التي لا تحتوي على عملة محددة.</string>
     <string name="currency">العملة</string>
     <string name="continue_button">متابعة</string>
     <string name="saving">جارٍ الحفظ...</string>
     <string name="try_again">إعادة المحاولة</string>
 
     <string name="language_setup_title">اختر لغتك</string>
-    <string name="language_setup_subtitle">اختر اللغة التي تريد أن يستخدمها Spendly.</string>
+    <string name="language_setup_subtitle">اختر لغة القوائم والتنبيهات والفئات.</string>
     <string name="language">اللغة</string>
 
     <string name="error_enter_credentials">يرجى إدخال بريدك الإلكتروني وكلمة المرور</string>
@@ -36,6 +37,7 @@
     <string name="error_check_credentials">يرجى التحقق من بريدك الإلكتروني وكلمة المرور</string>
     <string name="error_email_taken">هذا البريد الإلكتروني مسجّل بالفعل</string>
     <string name="error_check_register_details">يرجى التحقق من بياناتك (كلمة المرور: 8 أحرف على الأقل)</string>
+    <string name="error_passwords_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="error_server">خطأ في الخادم (%1$d)</string>
     <string name="error_network">تعذّر الاتصال بالخادم. تحقق من اتصال الواي فاي.</string>
     <string name="error_session_expired">انتهت صلاحية جلستك. يرجى تسجيل الدخول مجددًا.</string>
@@ -60,8 +62,233 @@
     <string name="ticket_retry">إعادة المحاولة</string>
 
     <string name="nav_home">الرئيسية</string>
-    <string name="nav_tickets">التذاكر</string>
+    <string name="nav_setup">الإعداد</string>
+    <string name="nav_tickets">مسح</string>
     <string name="tickets_subtitle">امسح تذكرة أو استوردها للبدء</string>
     <string name="tickets_uploading">جارٍ الرفع…</string>
     <string name="hero_tagline">امسح. تتبّع. افهم إنفاقك.</string>
+
+    <string name="expense_title">البيانات المستخرجة</string>
+    <string name="expense_merchant_unknown">تاجر غير معروف</string>
+    <string name="expense_date_missing">لم يتم العثور على التاريخ</string>
+    <string name="expense_items">المشتريات</string>
+    <string name="expense_tax">الضرائب</string>
+    <string name="expense_total">المجموع</string>
+    <string name="expense_not_found">غير موجود</string>
+
+    <!-- Sprint 3: category, review, validation -->
+    <string name="expense_category">الفئة</string>
+    <string name="expense_status_pending">قيد الانتظار</string>
+    <string name="expense_status_validated">مؤكَّد</string>
+    <string name="expense_review_button">مراجعة وتأكيد</string>
+    <string name="expense_inconsistent_short">المجموع لا يطابق المشتريات والضرائب. يرجى التحقق منه.</string>
+
+    <string name="review_title">راجع مصروفك</string>
+    <string name="review_subtitle">صحّح ما أخطأت فيه القراءة ثم أكّد.</string>
+    <string name="review_merchant">التاجر</string>
+    <string name="review_date">التاريخ</string>
+    <string name="review_item_name">المنتج</string>
+    <string name="review_item_qty">الكمية</string>
+    <string name="review_item_price">سعر الوحدة</string>
+    <string name="review_remove_item">حذف المنتج</string>
+    <string name="review_add_item">إضافة منتج</string>
+    <string name="review_save">تأكيد وحفظ</string>
+    <string name="review_saving">جارٍ الحفظ…</string>
+    <string name="review_warning">المجموع لا يطابق المشتريات مع الضرائب. تحقّق من المبالغ قبل الحفظ.</string>
+    <string name="review_error_total_required">أدخل المبلغ الإجمالي</string>
+    <string name="review_error_date_required">اختر التاريخ</string>
+    <string name="review_error_minimum">المجموع والتاريخ مطلوبان.</string>
+    <string name="review_error_already_validated">هذا المصروف مؤكَّد بالفعل.</string>
+    <string name="review_error_invalid">بعض القيم غير صالحة. تحقّق من المبالغ.</string>
+    <string name="review_load_failed">تعذّر تحميل المصروف.</string>
+
+    <string name="saved_title">تم حفظ المصروف</string>
+    <string name="saved_subtitle">تم تأكيده وأصبح جزءًا من مصروفاتك.</string>
+    <string name="saved_scan_another">مسح تذكرة أخرى</string>
+    <string name="saved_home">العودة إلى الرئيسية</string>
+
+    <!-- Sprint 4: المصروفات والإحصائيات -->
+    <string name="nav_expenses">المصروفات</string>
+    <string name="nav_stats">الإحصائيات</string>
+    <string name="cancel">إلغاء</string>
+
+    <string name="expenses_title">المصروفات</string>
+    <string name="expenses_subtitle">مصروفاتك المؤكدة، الأحدث أولًا.</string>
+    <string name="expenses_empty">لا توجد مصروفات بعد. امسح تذكرة وأكّدها لتظهر هنا.</string>
+    <string name="expenses_load_failed">تعذّر تحميل مصروفاتك.</string>
+
+    <string name="expense_detail_title">تفاصيل المصروف</string>
+    <string name="expense_edit">تعديل</string>
+    <string name="expense_delete">حذف</string>
+    <string name="expense_delete_title">حذف هذا المصروف؟</string>
+    <string name="expense_delete_message">سيتم حذف المصروف وصورة تذكرته نهائيًا.</string>
+
+    <string name="edit_title">عدّل مصروفك</string>
+    <string name="edit_subtitle">صحّح ما هو خاطئ ثم احفظ.</string>
+    <string name="edit_save">حفظ التعديلات</string>
+
+    <string name="stats_title">الإحصائيات</string>
+    <string name="stats_subtitle">المصروفات المؤكدة فقط.</string>
+    <string name="stats_week">أسبوع</string>
+    <string name="stats_month">شهر</string>
+    <string name="stats_year">سنة</string>
+    <string name="stats_previous">الفترة السابقة</string>
+    <string name="stats_next">الفترة التالية</string>
+    <string name="stats_total">إجمالي المصروفات</string>
+    <string name="stats_by_category">المصروفات حسب الفئة</string>
+    <string name="stats_empty">لا توجد مصروفات مؤكدة في هذه الفترة.</string>
+    <string name="stats_load_failed">تعذّر تحميل إحصائياتك.</string>
+    <plurals name="stats_expense_count">
+        <item quantity="zero">%1$d مصروف</item>
+        <item quantity="one">مصروف واحد</item>
+        <item quantity="two">مصروفان</item>
+        <item quantity="few">%1$d مصروفات</item>
+        <item quantity="many">%1$d مصروفًا</item>
+        <item quantity="other">%1$d مصروف</item>
+    </plurals>
+    <string name="saved_view_expenses">عرض مصروفاتي</string>
+    <string name="auth_welcome">مرحبًا بك في Spendly</string>
+    <string name="auth_tagline">تتبّع ذكي ومريح لمصروفاتك</string>
+    <string name="auth_tab_register">إنشاء حساب</string>
+    <string name="auth_tab_login">تسجيل الدخول</string>
+    <string name="auth_privacy">بياناتك خاصة ولا يراها غيرك</string>
+    <string name="setup_back">رجوع</string>
+    <string name="setup_label">إعداد Spendly</string>
+    <string name="setup_step_currency">الخطوة 2 من 2 • العملة</string>
+    <string name="setup_step_language">الخطوة 1 من 2 • اللغة</string>
+    <string name="setup_next">الخطوة التالية</string>
+    <string name="setup_almost_ready">أوشكنا على الانتهاء</string>
+    <string name="setup_complete">الخطوة الأخيرة</string>
+    <string name="setup_badge_preferences">التفضيلات</string>
+    <string name="setup_badge_language">اللغة</string>
+    <string name="setup_search_currency">ابحث عن عملة…</string>
+    <string name="setup_section_currency">العملة الأساسية</string>
+    <string name="setup_search_language">ابحث عن لغة…</string>
+    <string name="setup_section_language">لغة التطبيق</string>
+    <string name="language_rtl">RTL</string>
+    <string name="language_finish">إنهاء الإعداد</string>
+    <string name="home_pulse">نظرة على وضعك المالي لشهر %1$s</string>
+    <string name="home_month_spending">مصروفات %1$s</string>
+    <string name="home_days_left">متبقي %1$d يوم</string>
+    <string name="home_total_caption">إجمالي المصروفات المسجلة في هذه الدورة</string>
+    <string name="home_budget_used">تم استخدام %1$d%% من الميزانية</string>
+    <string name="home_budget_cap">الحد الأقصى: %1$s</string>
+    <string name="home_notifications">الإشعارات</string>
+    <string name="home_scan">مسح تذكرة</string>
+    <string name="home_import">استيراد صورة</string>
+    <string name="home_pending">بانتظار المراجعة</string>
+    <string name="home_pending_empty">لا توجد مصروفات بانتظار المراجعة</string>
+    <string name="home_recent">المعاملات الأخيرة</string>
+    <string name="home_total_count">%1$d في المجموع</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_empty_title">لا توجد معاملات بعد</string>
+    <string name="home_empty_body">امسح إيصالًا أو تذكرة لاستخراج المبالغ تلقائيًا وتتبّع مصروفاتك في الوقت الفعلي.</string>
+    <string name="home_scan_first">امسح أول إيصال</string>
+
+    <!-- Sprint 4: الإعدادات لكل حساب -->
+    <string name="nav_settings">الإعدادات</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_subtitle">إدارة اللغة والعملة والحساب.</string>
+    <string name="settings_preferences">التفضيلات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_currency">العملة</string>
+    <string name="settings_logout">تسجيل الخروج</string>
+    <string name="settings_language_updated">تم تحديث اللغة</string>
+    <string name="settings_currency_updated">تم تحديث العملة</string>
+    <string name="settings_anonymous">مستخدم Spendly</string>
+
+    <!-- Redesign: scanning, header, search -->
+    <string name="go_back">رجوع</string>
+    <string name="scan_title_progress">جارٍ مسح الإيصال</string>
+    <string name="scan_title_done">الإيصال جاهز</string>
+    <string name="scan_title_failed">المسح يحتاج إلى انتباه</string>
+    <string name="scan_extracting_title">جارٍ استخراج تفاصيل الإيصال…</string>
+    <string name="scan_extracting_body">قراءة اسم التاجر وتاريخ الشراء والإجمالي.</string>
+    <string name="scan_done_title">تم استخراج تفاصيل الإيصال</string>
+    <string name="scan_done_body">تحقق من التفاصيل أدناه، ثم راجع واحفظ.</string>
+    <string name="scan_done_badge">جاهز للمراجعة</string>
+    <string name="scan_failed_title">تعذّرت قراءة هذا الإيصال</string>
+    <string name="scan_failed_body">قد تكون الصورة غير واضحة أو مظلّلة. أعد المحاولة أو التقط الصورة من جديد.</string>
+    <string name="scan_retake">إعادة التقاط الصورة</string>
+    <string name="scan_cta_extracting">جارٍ استخراج التفاصيل…</string>
+    <string name="scan_cta_review">مراجعة وحفظ المصروف</string>
+    <string name="scan_cta_retry">إعادة المسح</string>
+    <string name="expense_scanned_slip">الإيصال الممسوح</string>
+    <string name="expenses_search_hint">ابحث عن تاجر أو فئة…</string>
+    <string name="stats_categories_label">الفئات</string>
+
+    <!-- Localized, data-driven redesign labels -->
+    <string name="common_not_available">—</string>
+    <string name="common_percent_complete">%1$d%% مكتمل</string>
+    <string name="receipt_id_label">معرّف الإيصال</string>
+    <string name="receipt_id_format">#%1$d</string>
+    <string name="validated_locked">مؤكَّد ومقفل</string>
+    <string name="verified">موثَّق</string>
+    <string name="receipt_attached">إيصال مرفق</string>
+    <string name="tap_to_inspect">اضغط للفحص</string>
+    <string name="open_full_details">فتح التفاصيل كاملة</string>
+    <string name="sum_verified_receipt_attached">المجموع مُتحقَّق منه · الإيصال مرفق</string>
+    <string name="category_label_value">الفئة · %1$s</string>
+    <string name="receipt_attached_category">إيصال مرفق · %1$s</string>
+    <string name="expense_amount_negative">-%1$s</string>
+    <string name="expense_item_quantity">%1$s × %2$s</string>
+    <string name="expense_total_paid">إجمالي المبلغ المدفوع</string>
+    <string name="expense_original_scan_preview">معاينة المسح الأصلي</string>
+    <string name="expense_inspect_slip">فحص الإيصال</string>
+    <string name="expense_tip_gratuity">الإكرامية</string>
+    <string name="expense_receipt_viewer">عارض الإيصال</string>
+    <string name="expense_done_inspecting">انتهاء الفحص</string>
+    <string name="expense_permanent_action">إجراء نهائي</string>
+    <string name="expense_delete_confirm">نعم، احذف</string>
+    <string name="expense_items_subtotal">مجموع المشتريات</string>
+    <string name="expense_validated_only">المصروفات المؤكدة فقط</string>
+    <string name="expenses_this_month">هذا الشهر</string>
+    <string name="expenses_filter_all_time">كل الوقت</string>
+    <string name="expenses_filter_this_month">هذا الشهر</string>
+    <string name="expenses_filter_tax_deductible">قابل لخصم الضريبة</string>
+    <string name="expenses_filter_receipt_attached">إيصال مرفق</string>
+    <string name="expenses_section_today">اليوم</string>
+    <string name="expenses_section_yesterday">أمس</string>
+    <string name="expenses_section_earlier_week">أوائل هذا الأسبوع</string>
+    <string name="expenses_section_earlier">أقدم</string>
+    <plurals name="expense_line_items">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصرًا</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+    <string name="stats_validated_only">مصروفات مؤكدة بدقة</string>
+    <string name="stats_daily_average">المتوسط اليومي</string>
+    <string name="stats_breakdown">تفصيل</string>
+    <string name="stats_category_share">%1$s · %2$.0f%%</string>
+    <string name="stats_top_category">الأعلى: %1$s %2$.0f%%</string>
+    <string name="stats_percent_of_total">%1$.0f%% من الإجمالي</string>
+    <string name="ticket_tap_to_view">اضغط لعرض الإيصال كاملًا</string>
+    <string name="ticket_enter_manually">إدخال يدوي</string>
+    <string name="review_pending_review">بانتظار المراجعة</string>
+    <string name="review_view_scan">عرض المسح</string>
+    <string name="review_discrepancy_check">فحص التطابق</string>
+    <string name="review_sum_verified">المجموع متحقق منه</string>
+    <string name="review_dismiss_notice">إخفاء التنبيه</string>
+    <string name="review_fields_captured">تم إدخال %1$d من %2$d حقول إلزامية</string>
+    <string name="review_complete_percent">%1$d%% مكتمل</string>
+    <string name="review_merchant_required">اسم التاجر *</string>
+    <string name="review_transaction_timestamp">تاريخ العملية *</string>
+    <string name="review_itemized_breakdown">تفصيل المشتريات</string>
+    <plurals name="review_item_count">
+        <item quantity="zero">لا منتجات</item>
+        <item quantity="one">منتج واحد</item>
+        <item quantity="two">منتجان</item>
+        <item quantity="few">%1$d منتجات</item>
+        <item quantity="many">%1$d منتجًا</item>
+        <item quantity="other">%1$d منتج</item>
+    </plurals>
+    <string name="review_items_subtotal">مجموع المشتريات</string>
+    <string name="review_estimated_tax">الضريبة المقدَّرة</string>
+    <string name="review_total_expense">إجمالي المصروف</string>
+    <string name="review_retake">إعادة</string>
+    <string name="review_original_scan">مسح الإيصال الأصلي</string>
+    <string name="review_done_viewing">انتهاء العرض</string>
 </resources>

@@ -8,27 +8,27 @@
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.spendly.app.ui.login.LoginFragment"
-        android:label="Login" />
+        android:label="@string/login_title" />
 
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.spendly.app.ui.home.HomeFragment"
-        android:label="Home" />
+        android:label="@string/nav_home" />
 
     <fragment
         android:id="@+id/registerFragment"
         android:name="com.spendly.app.ui.register.RegisterFragment"
-        android:label="Register" />
+        android:label="@string/register_button" />
 
     <fragment
         android:id="@+id/onboardingFragment"
         android:name="com.spendly.app.ui.onboarding.OnboardingFragment"
-        android:label="Setup" />
+        android:label="@string/nav_setup" />
 
     <fragment
         android:id="@+id/languageFragment"
         android:name="com.spendly.app.ui.language.LanguageFragment"
-        android:label="Language" />
+        android:label="@string/language" />
 
     <fragment
         android:id="@+id/ticketsFragment"
@@ -41,4 +41,40 @@
         android:name="com.spendly.app.ui.tickets.TicketDetailFragment"
         android:label="@string/ticket_detail_title"
         tools:layout="@layout/fragment_ticket_detail" />
+
+    <fragment
+        android:id="@+id/reviewFragment"
+        android:name="com.spendly.app.ui.review.ReviewFragment"
+        android:label="@string/review_title"
+        tools:layout="@layout/fragment_review" />
+
+    <fragment
+        android:id="@+id/expenseSavedFragment"
+        android:name="com.spendly.app.ui.saved.ExpenseSavedFragment"
+        android:label="@string/saved_title"
+        tools:layout="@layout/fragment_expense_saved" />
+
+    <fragment
+        android:id="@+id/expensesFragment"
+        android:name="com.spendly.app.ui.expenses.ExpensesFragment"
+        android:label="@string/expenses_title"
+        tools:layout="@layout/fragment_expenses" />
+
+    <fragment
+        android:id="@+id/expenseDetailFragment"
+        android:name="com.spendly.app.ui.expenses.ExpenseDetailFragment"
+        android:label="@string/expense_detail_title"
+        tools:layout="@layout/fragment_expense_detail" />
+
+    <fragment
+        android:id="@+id/statisticsFragment"
+        android:name="com.spendly.app.ui.stats.StatisticsFragment"
+        android:label="@string/stats_title"
+        tools:layout="@layout/fragment_statistics" />
+
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.spendly.app.ui.settings.SettingsFragment"
+        android:label="@string/settings_title"
+        tools:layout="@layout/fragment_settings" />
 </navigation>

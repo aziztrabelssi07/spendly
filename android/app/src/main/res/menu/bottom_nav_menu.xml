@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Not inflated any more: the bottom bar is built in activity_main.xml. Kept for reference (same order). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/ticketsFragment" android:icon="@drawable/ic_document_scanner" android:title="@string/nav_tickets" />
+    <item android:id="@+id/expensesFragment" android:icon="@drawable/ic_receipt_long" android:title="@string/nav_expenses" />
     <item android:id="@+id/homeFragment" android:icon="@drawable/ic_home" android:title="@string/nav_home" />
-    <item android:id="@+id/ticketsFragment" android:icon="@drawable/ic_receipt" android:title="@string/nav_tickets" />
+    <item android:id="@+id/statisticsFragment" android:icon="@drawable/ic_insights" android:title="@string/nav_stats" />
+    <item android:id="@+id/settingsFragment" android:icon="@drawable/ic_settings" android:title="@string/nav_settings" />
 </menu>

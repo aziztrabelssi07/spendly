@@ -8,6 +8,7 @@ import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.LanguageResponse
 import com.spendly.app.data.model.UpdateLanguageRequest
+import com.spendly.app.ui.LocaleManager
 import com.spendly.app.ui.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,19 +42,26 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
             try {
                 val response = ApiClient.userApi.getLanguages()
                 val body = response.body()
-                if (response.isSuccessful && body != null) {
+                if (response.isSuccessful && body != null && body.isNotEmpty()) {
                     _uiState.update { it.copy(isLoadingList = false, languages = body) }
                 } else {
+                    // The language step must never block the setup, even offline.
                     _uiState.update {
                         it.copy(
                             isLoadingList = false,
-                            errorMessage = UiText(R.string.error_load_languages, listOf(response.code()))
+                            languages = fallbackLanguages,
+                            errorMessage = if (response.isSuccessful) null else
+                                UiText(R.string.error_load_languages, listOf(response.code()))
                         )
                     }
                 }
             } catch (e: IOException) {
                 _uiState.update {
-                    it.copy(isLoadingList = false, errorMessage = UiText(R.string.error_network))
+                    it.copy(
+                        isLoadingList = false,
+                        languages = fallbackLanguages,
+                        errorMessage = UiText(R.string.error_network)
+                    )
                 }
             }
         }
@@ -63,23 +71,20 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { it.copy(selectedCode = code, errorMessage = null) }
     }
 
+    /** First step of the setup: save the language and apply it before moving on to the currency. */
     fun save() {
         val code = _uiState.value.selectedCode ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             try {
-                val languageResponse = ApiClient.userApi.changeLanguage(UpdateLanguageRequest(code))
-                if (!languageResponse.isSuccessful) {
-                    fail(languageResponse.code())
+                val response = ApiClient.userApi.changeLanguage(UpdateLanguageRequest(code))
+                if (!response.isSuccessful) {
+                    fail(response.code())
                     return@launch
                 }
-                // Last page of the setup: mark it as done on the server, then on the phone
-                val doneResponse = ApiClient.userApi.completeOnboarding()
-                if (!doneResponse.isSuccessful) {
-                    fail(doneResponse.code())
-                    return@launch
-                }
-                store.markOnboardingCompleted()
+                store.saveLanguage(code)
+                store.markLanguageSelected()
+                LocaleManager.apply(code)
                 _uiState.update { it.copy(isSaving = false) }
             } catch (e: IOException) {
                 _uiState.update {
@@ -104,5 +109,13 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
                 }
             )
         }
+    }
+
+    private companion object {
+        val fallbackLanguages = listOf(
+            LanguageResponse("en", "English", "English", false),
+            LanguageResponse("fr", "French", "Français", false),
+            LanguageResponse("ar", "Arabic", "العربية", true)
+        )
     }
 }
