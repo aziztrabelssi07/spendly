@@ -1,5 +1,6 @@
 package com.spendly.app.ui.settings
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -24,8 +25,8 @@ class SettingsFragment : Fragment() {
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: SettingsViewModel by viewModels()
-    private val appViewModel: AppViewModel by activityViewModels()
+    private val viewModel: SettingsViewModel by viewModels { AppViewModelFactory }
+    private val appViewModel: AppViewModel by activityViewModels { AppViewModelFactory }
 
     private var languageAdapter: ArrayAdapter<String>? = null
     private var currencyAdapter: ArrayAdapter<String>? = null

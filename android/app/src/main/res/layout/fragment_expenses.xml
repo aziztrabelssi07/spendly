@@ -225,42 +225,73 @@
                             android:textSize="11sp" />
 
                         <TextView
-                            android:id="@+id/filterTax"
+                            android:id="@+id/filterDates"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/bg_pill_surface"
                             android:clickable="true"
-                            android:drawableStart="@drawable/ic_shield"
+                            android:drawableStart="@drawable/ic_calendar_today"
                             android:drawablePadding="6dp"
                             android:drawableTint="@color/text_secondary"
                             android:focusable="true"
                             android:fontFamily="@font/inter_medium"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="7dp"
-                            android:text="@string/expenses_filter_tax_deductible"
+                            android:text="@string/expenses_filter_dates"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
 
                         <TextView
-                            android:id="@+id/filterReceipt"
+                            android:id="@+id/filterCategory"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/bg_pill_surface"
                             android:clickable="true"
-                            android:drawableStart="@drawable/ic_attachment"
+                            android:drawableStart="@drawable/ic_list"
                             android:drawablePadding="6dp"
                             android:drawableTint="@color/text_secondary"
                             android:focusable="true"
                             android:fontFamily="@font/inter_medium"
                             android:paddingHorizontal="14dp"
                             android:paddingVertical="7dp"
-                            android:text="@string/expenses_filter_receipt_attached"
+                            android:text="@string/expenses_filter_category"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/filterAmount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_pill_surface"
+                            android:clickable="true"
+                            android:drawableStart="@drawable/ic_tune"
+                            android:drawablePadding="6dp"
+                            android:drawableTint="@color/text_secondary"
+                            android:focusable="true"
+                            android:fontFamily="@font/inter_medium"
+                            android:paddingHorizontal="14dp"
+                            android:paddingVertical="7dp"
+                            android:text="@string/expenses_filter_amount"
                             android:textColor="@color/text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
                 </HorizontalScrollView>
+
+                <TextView
+                    android:id="@+id/tvClearFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:fontFamily="@font/inter_medium"
+                    android:padding="4dp"
+                    android:text="@string/expenses_filter_clear"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
 
             </LinearLayout>
 
@@ -303,6 +334,7 @@
                         app:tint="@color/primary" />
 
                     <TextView
+                        android:id="@+id/tvEmptyText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="16dp"

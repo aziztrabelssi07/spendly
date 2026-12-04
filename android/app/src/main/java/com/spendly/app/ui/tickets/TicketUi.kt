@@ -12,6 +12,7 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 fun TicketResponse.statusLabel(): Int = when (extractionStatus) {
+    "DRAFT" -> R.string.ticket_status_draft
     "DONE" -> R.string.ticket_status_done
     "FAILED" -> R.string.ticket_status_failed
     else -> R.string.ticket_status_in_progress
@@ -28,6 +29,7 @@ fun TextView.bindStatus(ticket: TicketResponse) {
     val (bg, fg) = when (ticket.extractionStatus) {
         "DONE" -> R.color.status_done_bg to R.color.status_done_fg
         "FAILED" -> R.color.status_failed_bg to R.color.status_failed_fg
+        "DRAFT" -> R.color.status_pending_bg to R.color.status_pending_fg     // waiting for the user
         else -> R.color.status_progress_bg to R.color.status_progress_fg
     }
     setText(ticket.statusLabel())

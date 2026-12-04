@@ -1,5 +1,6 @@
 package com.spendly.app.ui.onboarding
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,7 +20,7 @@ class OnboardingFragment : Fragment() {
     private var _binding: FragmentOnboardingBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: OnboardingViewModel by viewModels()
+    private val viewModel: OnboardingViewModel by viewModels { AppViewModelFactory }
 
     private val adapter = CurrencyAdapter { viewModel.onCurrencySelected(it.code) }
 

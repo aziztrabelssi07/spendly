@@ -1,5 +1,6 @@
 package com.spendly.app.ui.tickets
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -26,9 +27,11 @@ class TicketsFragment : Fragment() {
 
     private var _binding: FragmentTicketsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: TicketsViewModel by viewModels()
+    private val viewModel: TicketsViewModel by viewModels { AppViewModelFactory }
     private val adapter = TicketAdapter { ticket ->
-        findNavController().navigate(R.id.ticketDetailFragment, bundleOf("ticketId" to ticket.id))
+        // A draft is a long ticket still being captured: it goes back to its parts
+        val destination = if (ticket.extractionStatus == "DRAFT") R.id.ticketPartsFragment else R.id.ticketDetailFragment
+        findNavController().navigate(destination, bundleOf("ticketId" to ticket.id))
     }
 
     private val takePicture =
@@ -46,6 +49,7 @@ class TicketsFragment : Fragment() {
     ): View {
         _binding = FragmentTicketsBinding.inflate(inflater, container, false)
         binding.btnImport.setOnClickListener { startImport() }
+        binding.btnLongTicket.setOnClickListener { viewModel.startLongTicket() }
         return binding.root
     }
 
@@ -83,6 +87,12 @@ class TicketsFragment : Fragment() {
                     }
                 }
 
+                launch {
+                    viewModel.draftOpened.collect { id ->
+                        findNavController().navigate(R.id.ticketPartsFragment, bundleOf("ticketId" to id))
+                    }
+                }
+
                 // Automatically open the ticket after upload
                 launch {
                     viewModel.opened.collect { id ->
@@ -114,6 +124,7 @@ class TicketsFragment : Fragment() {
         binding.emptyState.isVisible = !state.loading && state.tickets.isEmpty()
         binding.btnScan.isEnabled = !state.uploading
         binding.btnImport.isEnabled = !state.uploading
+        binding.btnLongTicket.isEnabled = !state.uploading
         binding.btnScan.setText(
             if (state.uploading) R.string.tickets_uploading else R.string.tickets_scan
         )

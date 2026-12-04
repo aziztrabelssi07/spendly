@@ -6,11 +6,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.R
-import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.model.ExpenseResponse
 import com.spendly.app.data.model.TicketResponse
+import com.spendly.app.data.repository.ApiResult
+import com.spendly.app.data.repository.TicketRepository
+import com.spendly.app.data.repository.getOrNull
 import com.spendly.app.ui.UiText
-import kotlinx.coroutines.CancellationException
+import com.spendly.app.ui.toUiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -18,16 +20,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 data class TicketDetailUiState(
     val loading: Boolean = true,
     val ticket: TicketResponse? = null,
     val image: Bitmap? = null,
-    val expense: ExpenseResponse? = null
+    val expense: ExpenseResponse? = null,
+    val partIndex: Int = 0                 // which part of a long ticket is shown (S-03)
 )
 
-class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+class TicketDetailViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val ticketRepository: TicketRepository
+) : ViewModel() {
 
     private val ticketId: Long = checkNotNull(savedStateHandle.get<Long>("ticketId"))
 
@@ -37,6 +42,11 @@ class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val _errors = Channel<UiText>(Channel.BUFFERED)
     val errors = _errors.receiveAsFlow()
 
+    /** Emits once an empty expense is ready to fill in by hand (E-07): the screen opens the form. */
+    private val _manualReady = Channel<Unit>(Channel.BUFFERED)
+    val manualReady = _manualReady.receiveAsFlow()
+
+    private val partBitmaps = mutableMapOf<Long, Bitmap>()   // part id -> decoded image
     private var pollJob: Job? = null
 
     init {
@@ -68,54 +78,67 @@ class TicketDetailViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
     fun retry() {
         viewModelScope.launch {
-            try {
-                val ticket = ApiClient.ticketApi.retry(ticketId)
-                _state.update { it.copy(ticket = ticket) }
-                startPolling()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _errors.send(
-                    UiText(if (e is IOException) R.string.tickets_error_network else R.string.tickets_error_generic)
+            when (val result = ticketRepository.retry(ticketId)) {
+                is ApiResult.Success -> {
+                    _state.update { it.copy(ticket = result.data) }
+                    startPolling()
+                }
+                is ApiResult.Failure -> _errors.send(result.toUiText())
+            }
+        }
+    }
+
+    /** E-07: "Enter manually". Works when the analysis failed; an existing expense is simply reopened. */
+    fun enterManually() {
+        viewModelScope.launch {
+            when (val result = ticketRepository.createManualExpense(ticketId)) {
+                is ApiResult.Success -> _manualReady.send(Unit)
+                is ApiResult.Failure -> _errors.send(
+                    if (result is ApiResult.HttpError && result.code == 409) UiText(R.string.ticket_manual_unavailable)
+                    else result.toUiText()
                 )
             }
         }
     }
 
-    private suspend fun fetchTicket(): TicketResponse? = try {
-        ApiClient.ticketApi.get(ticketId)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        null
+    /** S-03: shows the next part of a long ticket, coming back to the first after the last. */
+    fun nextPart() {
+        val parts = _state.value.ticket?.parts?.sortedBy { it.order } ?: return
+        if (parts.size < 2) return
+        val index = (_state.value.partIndex + 1) % parts.size
+        val part = parts[index]
+        viewModelScope.launch {
+            val bitmap = partBitmaps[part.id] ?: when (val result = ticketRepository.partImage(ticketId, part.id)) {
+                is ApiResult.Success -> PartImages.decode(result.data, PartImages.VIEW_SIDE)
+                is ApiResult.Failure -> {
+                    _errors.send(result.toUiText())
+                    null
+                }
+            } ?: return@launch
+            partBitmaps[part.id] = bitmap
+            _state.update { it.copy(image = bitmap, partIndex = index) }
+        }
     }
+
+    private suspend fun fetchTicket(): TicketResponse? = ticketRepository.get(ticketId).getOrNull()
 
     /** A missing expense (404, old tickets) is not an error: the card just stays hidden. */
     private suspend fun loadExpense() {
-        try {
-            val expense = ApiClient.ticketApi.expense(ticketId)
-            _state.update { it.copy(expense = expense) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // ignored on purpose
-        }
+        val expense = ticketRepository.expense(ticketId).getOrNull() ?: return
+        _state.update { it.copy(expense = expense) }
     }
 
     private fun loadImage() {
         viewModelScope.launch {
-            try {
-                val bytes = ApiClient.ticketApi.image(ticketId).use { it.bytes() }
-                val bitmap = withContext(Dispatchers.Default) {
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            when (val result = ticketRepository.image(ticketId)) {
+                is ApiResult.Success -> {
+                    val bytes = result.data
+                    val bitmap = withContext(Dispatchers.Default) {
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    }
+                    _state.update { it.copy(image = bitmap) }
                 }
-                _state.update { it.copy(image = bitmap) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _errors.send(
-                    UiText(if (e is IOException) R.string.tickets_error_network else R.string.tickets_error_generic)
-                )
+                is ApiResult.Failure -> _errors.send(result.toUiText())
             }
         }
     }

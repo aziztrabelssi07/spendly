@@ -1,21 +1,19 @@
 package com.spendly.app.ui.language
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.R
-import com.spendly.app.data.api.ApiClient
-import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.LanguageResponse
-import com.spendly.app.data.model.UpdateLanguageRequest
+import com.spendly.app.data.repository.ApiResult
+import com.spendly.app.data.repository.UserRepository
 import com.spendly.app.ui.LocaleManager
 import com.spendly.app.ui.UiText
+import com.spendly.app.ui.toSessionActionText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 data class LanguageUiState(
     val languages: List<LanguageResponse> = emptyList(),
@@ -25,9 +23,7 @@ data class LanguageUiState(
     val errorMessage: UiText? = null
 )
 
-class LanguageViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val store = SessionStore(application)
+class LanguageViewModel(private val userRepository: UserRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LanguageUiState())
     val uiState: StateFlow<LanguageUiState> = _uiState.asStateFlow()
@@ -39,28 +35,35 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
     fun loadLanguages() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingList = true, errorMessage = null) }
-            try {
-                val response = ApiClient.userApi.getLanguages()
-                val body = response.body()
-                if (response.isSuccessful && body != null && body.isNotEmpty()) {
-                    _uiState.update { it.copy(isLoadingList = false, languages = body) }
-                } else {
+            when (val result = userRepository.getLanguages()) {
+                is ApiResult.Success -> {
                     // The language step must never block the setup, even offline.
                     _uiState.update {
                         it.copy(
                             isLoadingList = false,
-                            languages = fallbackLanguages,
-                            errorMessage = if (response.isSuccessful) null else
-                                UiText(R.string.error_load_languages, listOf(response.code()))
+                            languages = result.data.ifEmpty { fallbackLanguages }
                         )
                     }
                 }
-            } catch (e: IOException) {
-                _uiState.update {
+                is ApiResult.HttpError -> _uiState.update {
+                    it.copy(
+                        isLoadingList = false,
+                        languages = fallbackLanguages,
+                        errorMessage = UiText(R.string.error_load_languages, listOf(result.code))
+                    )
+                }
+                is ApiResult.NetworkError -> _uiState.update {
                     it.copy(
                         isLoadingList = false,
                         languages = fallbackLanguages,
                         errorMessage = UiText(R.string.error_network)
+                    )
+                }
+                is ApiResult.Unexpected -> _uiState.update {
+                    it.copy(
+                        isLoadingList = false,
+                        languages = fallbackLanguages,
+                        errorMessage = UiText(R.string.tickets_error_generic)
                     )
                 }
             }
@@ -76,38 +79,15 @@ class LanguageViewModel(application: Application) : AndroidViewModel(application
         val code = _uiState.value.selectedCode ?: return
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
-            try {
-                val response = ApiClient.userApi.changeLanguage(UpdateLanguageRequest(code))
-                if (!response.isSuccessful) {
-                    fail(response.code())
-                    return@launch
+            when (val result = userRepository.changeLanguage(code)) {
+                is ApiResult.Success -> {
+                    LocaleManager.apply(code)
+                    _uiState.update { it.copy(isSaving = false) }
                 }
-                store.saveLanguage(code)
-                store.markLanguageSelected()
-                LocaleManager.apply(code)
-                _uiState.update { it.copy(isSaving = false) }
-            } catch (e: IOException) {
-                _uiState.update {
-                    it.copy(isSaving = false, errorMessage = UiText(R.string.error_network))
+                is ApiResult.Failure -> _uiState.update {
+                    it.copy(isSaving = false, errorMessage = result.toSessionActionText())
                 }
             }
-        }
-    }
-
-    private suspend fun fail(httpCode: Int) {
-        if (httpCode == 401) {
-            // The token is expired or invalid: forget the session, the user logs in again
-            store.clear()
-        }
-        _uiState.update {
-            it.copy(
-                isSaving = false,
-                errorMessage = if (httpCode == 401) {
-                    UiText(R.string.error_session_expired)
-                } else {
-                    UiText(R.string.error_server, listOf(httpCode))
-                }
-            )
         }
     }
 

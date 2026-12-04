@@ -1,12 +1,16 @@
 package com.spendly.spendlyapi.controller;
 
+import com.spendly.spendlyapi.dto.ExpenseFilter;
 import com.spendly.spendlyapi.dto.ExpenseRequest;
 import com.spendly.spendlyapi.dto.ExpenseResponse;
 import com.spendly.spendlyapi.dto.ExpenseSummaryResponse;
 import com.spendly.spendlyapi.service.ExpenseService;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.http.HttpStatus;
@@ -17,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -30,6 +35,12 @@ public class ExpenseController {
         return expenseService.getByTicket(userId(jwt), ticketId);
     }
 
+    /** E-07: the analysis failed, so the user fills the expense in by hand. */
+    @PostMapping("/tickets/{ticketId}/expense")
+    public ExpenseResponse manual(@AuthenticationPrincipal Jwt jwt, @PathVariable Long ticketId) {
+        return expenseService.createManual(userId(jwt), ticketId);
+    }
+
     /** Saves the user's corrections and validates the expense (PENDING -> VALIDATED). */
     @PostMapping("/expenses/{id}/validate")
     public ExpenseResponse validate(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
@@ -37,10 +48,22 @@ public class ExpenseController {
         return expenseService.validate(userId(jwt), id, request);
     }
 
-    /** X-01: the validated expenses, newest first. */
+    /**
+     * X-01 + X-03: the validated expenses, newest first. Every parameter is optional:
+     * q searches the merchant and the category name, category is a category code,
+     * from/to are dates (yyyy-MM-dd), minAmount/maxAmount bound the total.
+     */
     @GetMapping("/expenses")
-    public List<ExpenseSummaryResponse> list(@AuthenticationPrincipal Jwt jwt) {
-        return expenseService.list(userId(jwt));
+    public List<ExpenseSummaryResponse> list(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) BigDecimal minAmount,
+            @RequestParam(required = false) BigDecimal maxAmount) {
+        return expenseService.list(userId(jwt),
+                new ExpenseFilter(q, category, from, to, minAmount, maxAmount));
     }
 
     /** X-02: one expense with its items and taxes. */

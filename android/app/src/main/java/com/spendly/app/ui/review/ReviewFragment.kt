@@ -1,5 +1,6 @@
 package com.spendly.app.ui.review
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.ImageView
@@ -22,6 +23,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.spendly.app.R
 import com.spendly.app.databinding.FragmentReviewBinding
 import com.spendly.app.databinding.ItemReviewLineBinding
+import com.spendly.app.ui.budgets.showAlertDialog
 import com.spendly.app.ui.tickets.TicketsFragment
 import com.spendly.app.ui.tickets.formatAmount
 import com.spendly.app.ui.tickets.toDisplay
@@ -36,7 +38,7 @@ class ReviewFragment : Fragment() {
 
     private var _binding: FragmentReviewBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ReviewViewModel by viewModels()
+    private val viewModel: ReviewViewModel by viewModels { AppViewModelFactory }
 
     /** The text boxes are filled once from the draft; after that the user owns them. */
     private var formBound = false
@@ -90,17 +92,34 @@ class ReviewFragment : Fragment() {
                 }
 
                 launch {
-                    viewModel.edited.collect {
-                        findNavController().popBackStack()      // back to the expense details
+                    viewModel.edited.collect { alerts ->
+                        if (alerts.isEmpty()) {
+                            findNavController().popBackStack()      // back to the expense details
+                        } else {
+                            // B-03: the edit pushed a budget over its limit: say so, then go back
+                            showAlertDialog(
+                                requireContext(), alerts,
+                                onViewBudgets = {
+                                    findNavController().navigate(
+                                        R.id.budgetsFragment, null,
+                                        navOptions { popUpTo(R.id.expenseDetailFragment) { inclusive = false } }
+                                    )
+                                },
+                                onClosed = { findNavController().popBackStack() }
+                            )
+                        }
                     }
                 }
 
                 launch {
-                    viewModel.saved.collect { ticketId ->
+                    viewModel.saved.collect { saved ->
                         // Leave review + detail behind: Back from the confirmation returns to the list
                         findNavController().navigate(
                             R.id.expenseSavedFragment,
-                            bundleOf("ticketId" to ticketId),
+                            bundleOf(
+                                "ticketId" to saved.ticketId,
+                                "alerts" to com.google.gson.Gson().toJson(saved.alerts)
+                            ),
                             navOptions { popUpTo(R.id.ticketsFragment) { inclusive = false } }
                         )
                     }

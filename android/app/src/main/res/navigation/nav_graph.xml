@@ -73,6 +73,35 @@
         tools:layout="@layout/fragment_statistics" />
 
     <fragment
+        android:id="@+id/budgetsFragment"
+        android:name="com.spendly.app.ui.budgets.BudgetsFragment"
+        android:label="@string/budgets_title"
+        tools:layout="@layout/fragment_budgets" />
+
+    <fragment
+        android:id="@+id/savingsFragment"
+        android:name="com.spendly.app.ui.savings.SavingsFragment"
+        android:label="@string/savings_title"
+        tools:layout="@layout/fragment_savings" />
+
+    <fragment
+        android:id="@+id/savingsGoalDetailFragment"
+        android:name="com.spendly.app.ui.savings.SavingsGoalDetailFragment"
+        android:label="@string/savings_goal_detail_title"
+        tools:layout="@layout/fragment_savings_goal_detail">
+
+        <argument
+            android:name="goalId"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/ticketPartsFragment"
+        android:name="com.spendly.app.ui.tickets.TicketPartsFragment"
+        android:label="@string/parts_title"
+        tools:layout="@layout/fragment_ticket_parts" />
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.spendly.app.ui.settings.SettingsFragment"
         android:label="@string/settings_title"

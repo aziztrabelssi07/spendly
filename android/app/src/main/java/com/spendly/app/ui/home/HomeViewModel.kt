@@ -2,10 +2,10 @@ package com.spendly.app.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.model.ExpenseSummaryResponse
 import com.spendly.app.data.model.StatisticsResponse
-import kotlinx.coroutines.CancellationException
+import com.spendly.app.data.repository.ExpenseRepository
+import com.spendly.app.data.repository.getOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +20,7 @@ data class HomeUiState(
 )
 
 /** The dashboard: this month's total and the latest validated expenses. */
-class HomeViewModel : ViewModel() {
+class HomeViewModel(private val expenseRepository: ExpenseRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
     val state: StateFlow<HomeUiState> = _state.asStateFlow()
@@ -29,20 +29,8 @@ class HomeViewModel : ViewModel() {
     fun load() {
         viewModelScope.launch {
             // Two independent calls: if one fails the other still shows
-            val month = try {
-                ApiClient.expenseApi.statistics("MONTH", 0, null)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
-            val expenses = try {
-                ApiClient.expenseApi.list()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                null
-            }
+            val month = expenseRepository.statistics("MONTH", 0, null).getOrNull()
+            val expenses = expenseRepository.list().getOrNull()
             _state.update {
                 it.copy(
                     loaded = true,

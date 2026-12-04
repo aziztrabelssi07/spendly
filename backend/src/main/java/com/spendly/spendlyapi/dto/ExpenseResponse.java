@@ -11,7 +11,7 @@ public record ExpenseResponse(Long id, Long ticketId, String merchant, LocalDate
                               BigDecimal totalAmount, BigDecimal taxAmount,
                               String currencyCode, String categoryCode, String categoryName,
                               ExpenseStatus status, boolean inconsistent,
-                              List<Item> items) {
+                              List<Item> items, List<AlertResponse> alerts) {
 
     public record Item(String name, int quantity, BigDecimal price) {}
 
@@ -27,6 +27,13 @@ public record ExpenseResponse(Long id, Long ticketId, String merchant, LocalDate
                 e.getStatus(), e.isInconsistent(),
                 e.getItems().stream()
                         .map(i -> new Item(i.getName(), i.getQuantity(), i.getPrice()))
-                        .toList());
+                        .toList(),
+                List.of());
+    }
+
+    /** B-03: the budget alerts this save has just raised (empty when it raised none). */
+    public ExpenseResponse withAlerts(List<AlertResponse> raised) {
+        return new ExpenseResponse(id, ticketId, merchant, date, totalAmount, taxAmount,
+                currencyCode, categoryCode, categoryName, status, inconsistent, items, raised);
     }
 }

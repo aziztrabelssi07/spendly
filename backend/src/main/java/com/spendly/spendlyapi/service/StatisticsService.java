@@ -29,7 +29,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class StatisticsService {
 
-    /** Same code as the app and the budget period of the domain model (week, month, year). */
+
     public enum Period { WEEK, MONTH, YEAR }
 
     private static final String OTHER = "OTHER";

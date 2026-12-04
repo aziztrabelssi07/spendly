@@ -1,5 +1,6 @@
 package com.spendly.app.ui.tickets
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -25,13 +26,16 @@ class TicketDetailFragment : Fragment() {
 
     private var _binding: FragmentTicketDetailBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: TicketDetailViewModel by viewModels()
+    private val viewModel: TicketDetailViewModel by viewModels { AppViewModelFactory }
 
     /** Last emitted state, kept so the demo state tabs can re-render immediately. */
     private var lastState: TicketDetailUiState? = null
 
     /** null means "follow the real scan status"; a value previews another HTML state. */
     private var previewStatus: String? = null
+
+    /** The draft redirect must happen once, not on every state that arrives before the screen is gone. */
+    private var redirected = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -91,17 +95,24 @@ class TicketDetailFragment : Fragment() {
             }
         }
 
-        // "Enter Manually" goes to the same editable form.
-        binding.btnEnterManual.setOnClickListener {
-            findNavController().navigate(
-                R.id.reviewFragment,
-                bundleOf("ticketId" to requireArguments().getLong("ticketId"))
-            )
-        }
+        // "Enter Manually": the server gives a failed ticket an empty expense, then the same form opens.
+        binding.btnEnterManual.setOnClickListener { viewModel.enterManually() }
+
+        // S-03: the next part of a long ticket
+        binding.tvPartIndicator.setOnClickListener { viewModel.nextPart() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.state.collect(::render) }
+
+                launch {
+                    viewModel.manualReady.collect {
+                        findNavController().navigate(
+                            R.id.reviewFragment,
+                            bundleOf("ticketId" to requireArguments().getLong("ticketId"))
+                        )
+                    }
+                }
 
                 launch {
                     viewModel.errors.collect {
@@ -131,6 +142,29 @@ class TicketDetailFragment : Fragment() {
         val ticket = state.ticket
         val status = previewStatus ?: ticket?.extractionStatus
 
+        // A draft is still being captured: its place is the parts screen
+        if (ticket?.extractionStatus == "DRAFT") {
+            if (redirected) return
+            redirected = true
+            findNavController().navigate(
+                R.id.ticketPartsFragment,
+                bundleOf("ticketId" to ticket.id),
+                navOptions { popUpTo(R.id.ticketDetailFragment) { inclusive = true } }
+            )
+            return
+        }
+
+        // S-03: "Part 2/3 ›" on a long ticket
+        val partCount = ticket?.parts?.size ?: 0
+        binding.tvPartIndicator.isVisible = partCount > 1
+        binding.tvPartIndicator.text = getString(R.string.ticket_part_indicator, state.partIndex + 1, partCount)
+
+        // E-07: a temporary AI outage is not the user's fault and a retry will probably work
+        val unavailable = status == "FAILED" && previewStatus == null && ticket?.failureReason == "AI_UNAVAILABLE"
+        binding.tvFailedTitle.setText(if (unavailable) R.string.scan_unavailable_title else R.string.scan_failed_title)
+        binding.tvFailedBody.setText(if (unavailable) R.string.scan_unavailable_body else R.string.scan_failed_body)
+        binding.btnRetake.isVisible = !unavailable
+
         binding.ivTicket.setImageBitmap(state.image)
         binding.ivFullTicket.setImageBitmap(state.image)
         binding.tvScanDate.text = ticket?.scanDateText().orEmpty()
@@ -146,7 +180,7 @@ class TicketDetailFragment : Fragment() {
         binding.btnReview.setText(
             when (status) {
                 "DONE" -> R.string.scan_cta_review
-                "FAILED" -> R.string.scan_cta_retry
+                "FAILED" -> if (unavailable) R.string.scan_cta_retry_analysis else R.string.scan_cta_retry
                 else -> R.string.scan_cta_extracting
             }
         )

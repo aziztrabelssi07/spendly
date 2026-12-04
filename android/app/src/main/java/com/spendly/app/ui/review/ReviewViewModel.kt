@@ -6,11 +6,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.R
-import com.spendly.app.data.api.ApiClient
+import com.spendly.app.data.model.AlertResponse
 import com.spendly.app.data.model.CategoryResponse
 import com.spendly.app.data.model.CurrencyResponse
+import com.spendly.app.data.repository.ApiResult
+import com.spendly.app.data.repository.ExpenseRepository
+import com.spendly.app.data.repository.TicketRepository
+import com.spendly.app.data.repository.UserRepository
 import com.spendly.app.ui.UiText
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,8 +23,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import retrofit2.HttpException
-import java.io.IOException
 
 data class ReviewUiState(
     val loading: Boolean = true,
@@ -39,7 +40,12 @@ data class ReviewUiState(
     val missingTotal: Boolean get() = draft != null && draft.total.toAmount() == null
 }
 
-class ReviewViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+class ReviewViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val expenseRepository: ExpenseRepository,
+    private val ticketRepository: TicketRepository,
+    private val userRepository: UserRepository
+) : ViewModel() {
 
     // Two ways in: "ticketId" = review a freshly scanned expense (V-01),
     // "expenseId" = edit an expense that is already validated (X-04).
@@ -57,12 +63,15 @@ class ReviewViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val _errors = Channel<UiText>(Channel.BUFFERED)
     val errors = _errors.receiveAsFlow()
 
-    /** Emits the ticket id once the expense is validated: the screen then moves on. */
-    private val _saved = Channel<Long>(Channel.BUFFERED)
+    /** The ticket just validated, with the budget alerts that validation raised (B-03). */
+    data class Saved(val ticketId: Long, val alerts: List<AlertResponse>)
+
+    /** Emits once the expense is validated: the screen then moves on. */
+    private val _saved = Channel<Saved>(Channel.BUFFERED)
     val saved = _saved.receiveAsFlow()
 
-    /** Emits once an edit (X-04) is saved: the screen then goes back to the details. */
-    private val _edited = Channel<Unit>(Channel.BUFFERED)
+    /** Emits the budget alerts of an edit (X-04, often empty): the screen then goes back to the details. */
+    private val _edited = Channel<List<AlertResponse>>(Channel.BUFFERED)
     val edited = _edited.receiveAsFlow()
 
     init {
@@ -72,48 +81,62 @@ class ReviewViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     fun load() {
         viewModelScope.launch {
             _state.update { it.copy(loading = true, failed = false) }
-            try {
-                val expense = if (editedExpenseId != null) {
-                    ApiClient.expenseApi.get(editedExpenseId)
-                } else {
-                    ApiClient.ticketApi.expense(checkNotNull(ticketId))
-                }
-                if (!editMode && expense.status == "VALIDATED") {   // nothing left to review
-                    _saved.send(checkNotNull(ticketId))
+            val expenseResult = if (editedExpenseId != null) {
+                expenseRepository.get(editedExpenseId)
+            } else {
+                ticketRepository.expense(checkNotNull(ticketId))
+            }
+            val expense = when (expenseResult) {
+                is ApiResult.Success -> expenseResult.data
+                is ApiResult.Failure -> {
+                    loadFailed()
                     return@launch
                 }
-                val categories = ApiClient.expenseApi.categories()
-                val currencies = ApiClient.userApi.getCurrencies().body().orEmpty()
-                // A missing image only costs the preview; the form stays usable.
-                val image = ticketId?.let { id ->
-                    try {
-                        val bytes = ApiClient.ticketApi.image(id).use { it.bytes() }
-                        withContext(Dispatchers.Default) {
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                        }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        null
+            }
+            if (!editMode && expense.status == "VALIDATED") {   // nothing left to review
+                _saved.send(Saved(checkNotNull(ticketId), emptyList()))
+                return@launch
+            }
+            val categories = when (val result = expenseRepository.categories()) {
+                is ApiResult.Success -> result.data
+                is ApiResult.Failure -> {
+                    loadFailed()
+                    return@launch
+                }
+            }
+            val currencies = when (val result = userRepository.getCurrencies()) {
+                is ApiResult.Success -> result.data
+                is ApiResult.NetworkError -> {
+                    loadFailed()
+                    return@launch
+                }
+                is ApiResult.Failure -> emptyList()
+            }
+            // A missing image only costs the preview; the form stays usable.
+            val image = ticketId?.let { id ->
+                when (val result = ticketRepository.image(id)) {
+                    is ApiResult.Success -> withContext(Dispatchers.Default) {
+                        BitmapFactory.decodeByteArray(result.data, 0, result.data.size)
                     }
+                    is ApiResult.Failure -> null
                 }
-                _state.update {
-                    it.copy(
-                        loading = false,
-                        expenseId = expense.id,
-                        draft = expense.toDraft(),
-                        categories = categories,
-                        currencies = currencies,
-                        image = image
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _state.update { it.copy(loading = false, failed = true) }
-                _errors.send(UiText(R.string.review_load_failed))
+            }
+            _state.update {
+                it.copy(
+                    loading = false,
+                    expenseId = expense.id,
+                    draft = expense.toDraft(),
+                    categories = categories,
+                    currencies = currencies,
+                    image = image
+                )
             }
         }
+    }
+
+    private suspend fun loadFailed() {
+        _state.update { it.copy(loading = false, failed = true) }
+        _errors.send(UiText(R.string.review_load_failed))
     }
 
     // ---- edits: the screen reports every change here ----
@@ -149,28 +172,29 @@ class ReviewViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         viewModelScope.launch {
             _state.update { it.copy(saving = true) }
             try {
-                if (editMode) {
-                    ApiClient.expenseApi.update(expenseId, draft.toRequest())
-                    _edited.send(Unit)
+                val result = if (editMode) {
+                    expenseRepository.update(expenseId, draft.toRequest())
                 } else {
-                    ApiClient.expenseApi.validate(expenseId, draft.toRequest())
-                    _saved.send(checkNotNull(ticketId))
+                    expenseRepository.validate(expenseId, draft.toRequest())
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _errors.send(UiText(messageFor(e)))
+                when (result) {
+                    is ApiResult.Success -> {
+                        val alerts = result.data.alerts.orEmpty()   // an older server does not send them
+                        if (editMode) _edited.send(alerts) else _saved.send(Saved(checkNotNull(ticketId), alerts))
+                    }
+                    is ApiResult.Failure -> _errors.send(UiText(messageFor(result)))
+                }
             } finally {
                 _state.update { it.copy(saving = false) }
             }
         }
     }
 
-    private fun messageFor(e: Exception): Int = when {
-        e is IOException -> R.string.tickets_error_network
-        e is HttpException && e.code() == 422 -> R.string.review_error_minimum
-        e is HttpException && e.code() == 409 && !editMode -> R.string.review_error_already_validated
-        e is HttpException && e.code() == 400 -> R.string.review_error_invalid
+    private fun messageFor(failure: ApiResult.Failure): Int = when {
+        failure is ApiResult.NetworkError -> R.string.tickets_error_network
+        failure is ApiResult.HttpError && failure.code == 422 -> R.string.review_error_minimum
+        failure is ApiResult.HttpError && failure.code == 409 && !editMode -> R.string.review_error_already_validated
+        failure is ApiResult.HttpError && failure.code == 400 -> R.string.review_error_invalid
         else -> R.string.tickets_error_generic
     }
 }

@@ -1,5 +1,7 @@
 package com.spendly.spendlyapi.service;
 
+import com.spendly.spendlyapi.dto.AlertResponse;
+import com.spendly.spendlyapi.dto.ExpenseFilter;
 import com.spendly.spendlyapi.dto.ExpenseRequest;
 import com.spendly.spendlyapi.dto.ExpenseResponse;
 import com.spendly.spendlyapi.dto.ExpenseSummaryResponse;
@@ -9,6 +11,7 @@ import com.spendly.spendlyapi.entity.CategoryTranslation;
 import com.spendly.spendlyapi.entity.Currency;
 import com.spendly.spendlyapi.entity.Expense;
 import com.spendly.spendlyapi.entity.ExpenseStatus;
+import com.spendly.spendlyapi.entity.TicketStatus;
 import com.spendly.spendlyapi.entity.Ticket;
 import com.spendly.spendlyapi.entity.User;
 import com.spendly.spendlyapi.repository.CategoryRepository;
@@ -47,6 +50,7 @@ public class ExpenseService {
     private final CategoryRepository categoryRepository;
     private final CategoryTranslationRepository categoryTranslationRepository;
     private final StorageService storageService;
+    private final BudgetService budgetService;
 
     /** Saves the extracted expense AND marks the ticket DONE in one transaction. */
     @Transactional
@@ -84,6 +88,29 @@ public class ExpenseService {
     }
 
     /**
+     * E-07: when the analysis failed, the user can still type the expense by hand. This gives the
+     * ticket an empty PENDING expense (the user's currency, category "other") to fill in on the
+     * review screen. If the ticket already has its expense, that one is returned.
+     */
+    @Transactional
+    public ExpenseResponse createManual(Long userId, Long ticketId) {
+        Ticket ticket = ticketRepository.findByIdAndUserId(ticketId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket not found"));
+        Optional<Expense> existing = expenseRepository.findByTicketIdAndUserId(ticketId, userId);
+        if (existing.isPresent()) return toResponse(existing.get());
+        if (ticket.getExtractionStatus() != TicketStatus.FAILED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "An expense can only be entered by hand when the analysis failed");
+        }
+        User user = ticket.getUser();
+        Expense expense = new Expense(user, ticket);
+        expense.fill(null, null, null, null, user.getCurrency(), otherCategory());
+        expenseRepository.save(expense);
+        ticket.markDone();                     // the user took over: a later retry must not add a second expense
+        return toResponse(expense);
+    }
+
+    /**
      * V-01 + V-02 + V-04: saves the user's corrections and validates the expense.
      * Until this is called, the expense stays PENDING and nothing else counts it.
      */
@@ -95,12 +122,19 @@ public class ExpenseService {
         }
         apply(expense, request);
         expense.validate();
-        return toResponse(expense);
+        return withAlerts(expense);
     }
 
-    /** X-01: the validated expenses, newest first. Pending ones are not "created" yet (V-04). */
+    /**
+     * X-01 + X-03: the validated expenses, newest first, narrowed by whatever the user filled in.
+     * Pending ones are not "created" yet (V-04).
+     */
     @Transactional(readOnly = true)
-    public List<ExpenseSummaryResponse> list(Long userId) {
+    public List<ExpenseSummaryResponse> list(Long userId, ExpenseFilter filter) {
+        if (!filter.isConsistent()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "The start must not be after the end, and the minimum must not be above the maximum");
+        }
         List<Expense> expenses = expenseRepository
                 .findByUserIdAndStatusOrderByDateDescIdDesc(userId, ExpenseStatus.VALIDATED);
         if (expenses.isEmpty()) return List.of();
@@ -108,6 +142,7 @@ public class ExpenseService {
         return expenses.stream()
                 .map(e -> ExpenseSummaryResponse.from(e,
                         e.getCategory() == null ? null : names.getOrDefault(e.getCategory().getCode(), e.getCategory().getCode())))
+                .filter(e -> filter.matches(e.merchant(), e.categoryCode(), e.categoryName(), e.date(), e.totalAmount()))
                 .toList();
     }
 
@@ -126,7 +161,7 @@ public class ExpenseService {
                     "Review and validate this expense first");
         }
         apply(expense, request);
-        return toResponse(expense);
+        return withAlerts(expense);
     }
 
     /**
@@ -198,6 +233,12 @@ public class ExpenseService {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                     "An expense needs a total and a date");
         }
+    }
+
+    /** The saved expense, plus the budget alerts this save has just raised (B-03). */
+    private ExpenseResponse withAlerts(Expense expense) {
+        List<AlertResponse> alerts = budgetService.checkAfterSave(expense);
+        return toResponse(expense).withAlerts(alerts);
     }
 
     private ExpenseResponse toResponse(Expense expense) {

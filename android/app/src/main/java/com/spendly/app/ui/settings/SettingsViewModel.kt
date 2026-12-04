@@ -1,23 +1,20 @@
 package com.spendly.app.ui.settings
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.R
-import com.spendly.app.data.api.ApiClient
-import com.spendly.app.data.local.SessionStore
 import com.spendly.app.data.model.CurrencyResponse
 import com.spendly.app.data.model.LanguageResponse
-import com.spendly.app.data.model.UpdateCurrencyRequest
-import com.spendly.app.data.model.UpdateLanguageRequest
+import com.spendly.app.data.repository.ApiResult
+import com.spendly.app.data.repository.UserRepository
 import com.spendly.app.ui.LocaleManager
 import com.spendly.app.ui.UiText
+import com.spendly.app.ui.toSessionActionText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 data class SettingsUiState(
     val accountName: String = "",
@@ -38,16 +35,14 @@ data class SettingsUiState(
  * Settings for the signed-in account only. The selected codes come from the
  * per-account session, so changing language here never affects another user.
  */
-class SettingsViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val store = SessionStore(application)
+class SettingsViewModel(private val userRepository: UserRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            store.session.collect { session ->
+            userRepository.session.collect { session ->
                 if (session == null) return@collect
                 _uiState.update {
                     it.copy(
@@ -70,27 +65,32 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private fun loadLanguages() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingLanguages = true, errorMessage = null) }
-            try {
-                val response = ApiClient.userApi.getLanguages()
-                val body = response.body()
-                if (response.isSuccessful && !body.isNullOrEmpty()) {
-                    _uiState.update { it.copy(isLoadingLanguages = false, languages = body) }
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingLanguages = false,
-                            languages = fallbackLanguages,
-                            errorMessage = if (response.isSuccessful) null else
-                                UiText(R.string.error_load_languages, listOf(response.code()))
-                        )
-                    }
+            when (val result = userRepository.getLanguages()) {
+                is ApiResult.Success -> _uiState.update {
+                    it.copy(
+                        isLoadingLanguages = false,
+                        languages = result.data.ifEmpty { fallbackLanguages }
+                    )
                 }
-            } catch (e: IOException) {
-                _uiState.update {
+                is ApiResult.HttpError -> _uiState.update {
+                    it.copy(
+                        isLoadingLanguages = false,
+                        languages = fallbackLanguages,
+                        errorMessage = UiText(R.string.error_load_languages, listOf(result.code))
+                    )
+                }
+                is ApiResult.NetworkError -> _uiState.update {
                     it.copy(
                         isLoadingLanguages = false,
                         languages = fallbackLanguages,
                         errorMessage = UiText(R.string.error_network)
+                    )
+                }
+                is ApiResult.Unexpected -> _uiState.update {
+                    it.copy(
+                        isLoadingLanguages = false,
+                        languages = fallbackLanguages,
+                        errorMessage = UiText(R.string.tickets_error_generic)
                     )
                 }
             }
@@ -100,27 +100,32 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private fun loadCurrencies() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoadingCurrencies = true, errorMessage = null) }
-            try {
-                val response = ApiClient.userApi.getCurrencies()
-                val body = response.body()
-                if (response.isSuccessful && !body.isNullOrEmpty()) {
-                    _uiState.update { it.copy(isLoadingCurrencies = false, currencies = body) }
-                } else {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingCurrencies = false,
-                            currencies = fallbackCurrencies,
-                            errorMessage = if (response.isSuccessful) null else
-                                UiText(R.string.error_load_currencies, listOf(response.code()))
-                        )
-                    }
+            when (val result = userRepository.getCurrencies()) {
+                is ApiResult.Success -> _uiState.update {
+                    it.copy(
+                        isLoadingCurrencies = false,
+                        currencies = result.data.ifEmpty { fallbackCurrencies }
+                    )
                 }
-            } catch (e: IOException) {
-                _uiState.update {
+                is ApiResult.HttpError -> _uiState.update {
+                    it.copy(
+                        isLoadingCurrencies = false,
+                        currencies = fallbackCurrencies,
+                        errorMessage = UiText(R.string.error_load_currencies, listOf(result.code))
+                    )
+                }
+                is ApiResult.NetworkError -> _uiState.update {
                     it.copy(
                         isLoadingCurrencies = false,
                         currencies = fallbackCurrencies,
                         errorMessage = UiText(R.string.error_network)
+                    )
+                }
+                is ApiResult.Unexpected -> _uiState.update {
+                    it.copy(
+                        isLoadingCurrencies = false,
+                        currencies = fallbackCurrencies,
+                        errorMessage = UiText(R.string.tickets_error_generic)
                     )
                 }
             }
@@ -134,25 +139,19 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             _uiState.update {
                 it.copy(isSavingLanguage = true, errorMessage = null, successMessage = null)
             }
-            try {
-                val response = ApiClient.userApi.changeLanguage(UpdateLanguageRequest(code))
-                if (!response.isSuccessful) {
-                    fail(response.code(), language = true)
-                    return@launch
+            when (val result = userRepository.changeLanguage(code)) {
+                is ApiResult.Success -> {
+                    LocaleManager.apply(code)
+                    _uiState.update {
+                        it.copy(
+                            isSavingLanguage = false,
+                            selectedLanguageCode = code,
+                            successMessage = UiText(R.string.settings_language_updated)
+                        )
+                    }
                 }
-                store.saveLanguage(code)
-                store.markLanguageSelected()
-                LocaleManager.apply(code)
-                _uiState.update {
-                    it.copy(
-                        isSavingLanguage = false,
-                        selectedLanguageCode = code,
-                        successMessage = UiText(R.string.settings_language_updated)
-                    )
-                }
-            } catch (e: IOException) {
-                _uiState.update {
-                    it.copy(isSavingLanguage = false, errorMessage = UiText(R.string.error_network))
+                is ApiResult.Failure -> _uiState.update {
+                    it.copy(isSavingLanguage = false, errorMessage = result.toSessionActionText())
                 }
             }
         }
@@ -165,23 +164,16 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             _uiState.update {
                 it.copy(isSavingCurrency = true, errorMessage = null, successMessage = null)
             }
-            try {
-                val response = ApiClient.userApi.changeCurrency(UpdateCurrencyRequest(code))
-                if (!response.isSuccessful) {
-                    fail(response.code(), language = false)
-                    return@launch
-                }
-                store.saveCurrency(code)
-                _uiState.update {
+            when (val result = userRepository.changeCurrency(code)) {
+                is ApiResult.Success -> _uiState.update {
                     it.copy(
                         isSavingCurrency = false,
                         selectedCurrencyCode = code,
                         successMessage = UiText(R.string.settings_currency_updated)
                     )
                 }
-            } catch (e: IOException) {
-                _uiState.update {
-                    it.copy(isSavingCurrency = false, errorMessage = UiText(R.string.error_network))
+                is ApiResult.Failure -> _uiState.update {
+                    it.copy(isSavingCurrency = false, errorMessage = result.toSessionActionText())
                 }
             }
         }
@@ -189,22 +181,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun clearSuccessMessage() {
         _uiState.update { it.copy(successMessage = null) }
-    }
-
-    private suspend fun fail(httpCode: Int, language: Boolean) {
-        if (httpCode == 401) store.clear()
-        val message = if (httpCode == 401) {
-            UiText(R.string.error_session_expired)
-        } else {
-            UiText(R.string.error_server, listOf(httpCode))
-        }
-        _uiState.update { state ->
-            if (language) {
-                state.copy(isSavingLanguage = false, errorMessage = message)
-            } else {
-                state.copy(isSavingCurrency = false, errorMessage = message)
-            }
-        }
     }
 
     private companion object {

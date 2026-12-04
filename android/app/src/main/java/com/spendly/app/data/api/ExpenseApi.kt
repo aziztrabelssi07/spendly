@@ -23,9 +23,16 @@ interface ExpenseApi {
     @POST("expenses/{id}/validate")
     suspend fun validate(@Path("id") id: Long, @Body request: ExpenseRequest): ExpenseResponse
 
-    /** X-01: validated expenses, newest first. */
+    /** X-01 + X-03: validated expenses, newest first; every filter is optional (null = not sent). */
     @GET("expenses")
-    suspend fun list(): List<ExpenseSummaryResponse>
+    suspend fun list(
+        @Query("q") query: String?,
+        @Query("category") category: String?,
+        @Query("from") from: String?,
+        @Query("to") to: String?,
+        @Query("minAmount") minAmount: String?,
+        @Query("maxAmount") maxAmount: String?
+    ): List<ExpenseSummaryResponse>
 
     /** X-02 */
     @GET("expenses/{id}")

@@ -29,4 +29,8 @@ public class ReceiptImage {
         this.filePath = filePath;
         this.partOrder = partOrder;
     }
+
+    void moveTo(int partOrder) {
+        this.partOrder = partOrder;
+    }
 }

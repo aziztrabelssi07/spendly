@@ -1,5 +1,6 @@
 package com.spendly.app.ui.language
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -20,7 +21,7 @@ class LanguageFragment : Fragment() {
     private var _binding: FragmentLanguageBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: LanguageViewModel by viewModels()
+    private val viewModel: LanguageViewModel by viewModels { AppViewModelFactory }
 
     private val adapter = LanguageAdapter { viewModel.onLanguageSelected(it.code) }
 

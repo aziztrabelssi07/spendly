@@ -77,10 +77,29 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <LinearLayout
+        android:id="@+id/alertsContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
     <Space
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnViewBudgets"
+        style="@style/Widget.Spendly.Button.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/budget_alert_view"
+        android:visibility="gone"
+        app:icon="@drawable/ic_account_balance_wallet"
+        app:iconTint="@color/text_secondary" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnScanAnother"

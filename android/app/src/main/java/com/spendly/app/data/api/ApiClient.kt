@@ -16,7 +16,6 @@ object ApiClient {
         sessionStore = store
     }
 
-    // Public URLs never get a token: the server rejects an expired token even there
     private val publicPrefixes = listOf("/auth/", "/currencies", "/languages")
 
     private val authInterceptor = Interceptor { chain ->
@@ -51,4 +50,6 @@ object ApiClient {
 
     val ticketApi: TicketApi by lazy { retrofit.create(TicketApi::class.java) }
     val expenseApi: ExpenseApi by lazy { retrofit.create(ExpenseApi::class.java) }
+    val budgetApi: BudgetApi by lazy { retrofit.create(BudgetApi::class.java) }
+    val savingsApi: SavingsApi by lazy { retrofit.create(SavingsApi::class.java) }
 }

@@ -20,8 +20,39 @@ data class ExpenseResponse(
     val categoryName: String?,    // already in the user's language
     val status: String,           // PENDING | VALIDATED
     val inconsistent: Boolean,    // the total does not match items + taxes (V-03)
-    val items: List<ExpenseItemResponse>
+    val items: List<ExpenseItemResponse>,
+    val alerts: List<AlertResponse>   // budget alerts raised by the save that returned this (B-03)
 )
+
+/** B-03: the figures of a budget alert; the app words the sentence in the user's language. */
+data class AlertResponse(
+    val id: Long,
+    val type: String,             // NEAR_THRESHOLD | EXCEEDED
+    val budgetId: Long,
+    val categoryCode: String,
+    val categoryName: String,     // already in the user's language
+    val period: String,           // WEEKLY | MONTHLY | YEARLY
+    val threshold: BigDecimal,
+    val spent: BigDecimal,
+    val currencyCode: String,
+    val date: String,             // yyyy-MM-dd
+    val read: Boolean
+)
+
+/** X-03: what the user typed or picked to narrow the history. Empty means "everything". */
+data class ExpenseFilter(
+    val query: String = "",
+    val categoryCode: String? = null,
+    val from: java.time.LocalDate? = null,
+    val to: java.time.LocalDate? = null,
+    val minAmount: BigDecimal? = null,
+    val maxAmount: BigDecimal? = null
+) {
+    val hasPeriod: Boolean get() = from != null || to != null
+    val hasAmount: Boolean get() = minAmount != null || maxAmount != null
+    val isActive: Boolean
+        get() = query.isNotBlank() || categoryCode != null || hasPeriod || hasAmount
+}
 
 data class CategoryResponse(val code: String, val name: String)
 

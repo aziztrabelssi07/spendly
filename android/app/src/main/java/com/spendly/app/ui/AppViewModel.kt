@@ -1,10 +1,9 @@
 package com.spendly.app.ui
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.data.local.Session
-import com.spendly.app.data.local.SessionStore
+import com.spendly.app.data.repository.AuthRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -17,15 +16,13 @@ sealed interface SessionState {
     data class LoggedIn(val session: Session) : SessionState
 }
 
-class AppViewModel(application: Application) : AndroidViewModel(application) {
+class AppViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
-    private val store = SessionStore(application)
-
-    val session: StateFlow<SessionState> = store.session
+    val session: StateFlow<SessionState> = authRepository.session
         .map { if (it == null) SessionState.LoggedOut else SessionState.LoggedIn(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Loading)
 
     fun logout() {
-        viewModelScope.launch { store.clear() }
+        viewModelScope.launch { authRepository.logout() }
     }
 }

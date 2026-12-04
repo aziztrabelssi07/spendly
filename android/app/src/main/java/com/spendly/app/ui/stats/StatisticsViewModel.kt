@@ -2,9 +2,9 @@ package com.spendly.app.ui.stats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.model.StatisticsResponse
-import kotlinx.coroutines.CancellationException
+import com.spendly.app.data.repository.ApiResult
+import com.spendly.app.data.repository.ExpenseRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +24,7 @@ data class StatisticsUiState(
 )
 
 /** ST-01 (total per period), ST-02 (by category). The server counts validated expenses only (ST-04). */
-class StatisticsViewModel : ViewModel() {
+class StatisticsViewModel(private val expenseRepository: ExpenseRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(StatisticsUiState())
     val state: StateFlow<StatisticsUiState> = _state.asStateFlow()
@@ -60,13 +60,9 @@ class StatisticsViewModel : ViewModel() {
         val s = _state.value
         job = viewModelScope.launch {
             _state.update { it.copy(loading = true, failed = false) }
-            try {
-                val stats = ApiClient.expenseApi.statistics(s.period.name, s.offset, s.currency)
-                _state.update { it.copy(loading = false, stats = stats) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _state.update { it.copy(loading = false, failed = true) }
+            when (val result = expenseRepository.statistics(s.period.name, s.offset, s.currency)) {
+                is ApiResult.Success -> _state.update { it.copy(loading = false, stats = result.data) }
+                is ApiResult.Failure -> _state.update { it.copy(loading = false, failed = true) }
             }
         }
     }

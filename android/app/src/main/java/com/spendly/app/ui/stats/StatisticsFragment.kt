@@ -1,5 +1,6 @@
 package com.spendly.app.ui.stats
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -31,7 +32,7 @@ class StatisticsFragment : Fragment() {
 
     private var _binding: FragmentStatisticsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: StatisticsViewModel by viewModels()
+    private val viewModel: StatisticsViewModel by viewModels { AppViewModelFactory }
 
     /** Mirrors the HTML highlightCategory(): tap a slice or legend row to inspect it. */
     private var highlightedCategory: Int? = null

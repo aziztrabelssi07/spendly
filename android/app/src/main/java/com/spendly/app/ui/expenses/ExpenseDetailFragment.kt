@@ -1,5 +1,6 @@
 package com.spendly.app.ui.expenses
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -28,7 +29,7 @@ class ExpenseDetailFragment : Fragment() {
 
     private var _binding: FragmentExpenseDetailBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ExpenseDetailViewModel by viewModels()
+    private val viewModel: ExpenseDetailViewModel by viewModels { AppViewModelFactory }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -53,6 +54,7 @@ class ExpenseDetailFragment : Fragment() {
         binding.deleteModal.setOnClickListener { binding.deleteModal.isVisible = false }
 
         binding.btnZoom.setOnClickListener { binding.zoomModal.isVisible = true }
+        binding.tvPartIndicator.setOnClickListener { viewModel.nextPart() }
         binding.btnCloseZoom.setOnClickListener { binding.zoomModal.isVisible = false }
         binding.btnDoneZoom.setOnClickListener { binding.zoomModal.isVisible = false }
         binding.zoomModal.setOnClickListener { binding.zoomModal.isVisible = false }
@@ -82,6 +84,10 @@ class ExpenseDetailFragment : Fragment() {
             if (state.loading || state.deleting) View.VISIBLE else View.INVISIBLE
         binding.btnDelete.isEnabled = !state.deleting
         binding.btnEdit.isEnabled = !state.deleting
+
+        binding.tvPartIndicator.isVisible = state.partIds.size > 1
+        binding.tvPartIndicator.text =
+            getString(R.string.ticket_part_indicator, state.partIndex + 1, state.partIds.size)
 
         binding.cardImage.isVisible = state.image != null
         binding.ivTicket.setImageBitmap(state.image)

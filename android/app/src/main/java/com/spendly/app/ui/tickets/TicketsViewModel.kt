@@ -7,9 +7,12 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.spendly.app.R
-import com.spendly.app.data.api.ApiClient
 import com.spendly.app.data.model.TicketResponse
+import com.spendly.app.data.repository.ApiResult
+import com.spendly.app.data.repository.TicketRepository
+import com.spendly.app.data.repository.describe
 import com.spendly.app.ui.UiText
+import com.spendly.app.ui.toUiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,10 +22,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
-import retrofit2.HttpException
 import java.io.IOException
 
 private const val TAG = "TICKETS"
@@ -42,7 +41,10 @@ data class TicketsUiState(
     val tickets: List<TicketResponse> = emptyList()
 )
 
-class TicketsViewModel(app: Application) : AndroidViewModel(app) {
+class TicketsViewModel(
+    app: Application,
+    private val ticketRepository: TicketRepository
+) : AndroidViewModel(app) {
 
     private val _state = MutableStateFlow(TicketsUiState())
     val state: StateFlow<TicketsUiState> = _state.asStateFlow()
@@ -52,6 +54,10 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _opened = Channel<Long>(Channel.BUFFERED)
     val opened = _opened.receiveAsFlow()
+
+    /** A new draft for a long ticket is ready: open its parts screen (S-03). */
+    private val _draftOpened = Channel<Long>(Channel.BUFFERED)
+    val draftOpened = _draftOpened.receiveAsFlow()
 
     private var pollJob: Job? = null
 
@@ -86,17 +92,21 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(uploading = true) }
             try {
                 val file = ImagePreparer.toJpeg(getApplication<Application>(), uri)
-                val body = file.asRequestBody("image/jpeg".toMediaType())
-                val part = MultipartBody.Part.createFormData("image", "ticket.jpg", body)
 
-                val ticket = ApiClient.ticketApi.upload(part)
-                _opened.send(ticket.id)
-
-                AppScope.ticketsChanged.tryEmit(Unit)
+                when (val result = ticketRepository.upload(file)) {
+                    is ApiResult.Success -> {
+                        _opened.send(result.data.id)
+                        AppScope.ticketsChanged.tryEmit(Unit)
+                    }
+                    is ApiResult.Failure -> {
+                        Log.e(TAG, "upload failed: ${result.describe()}")
+                        _errors.send(result.toUiText())
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                Log.e(TAG, "upload failed: ${e.describe()}", e)
+                Log.e(TAG, "upload failed: $e", e)
                 _errors.send(e.toUiText())
             } finally {
                 _state.update { it.copy(uploading = false) }
@@ -104,25 +114,38 @@ class TicketsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun refresh() {
-        try {
-            val list = ApiClient.ticketApi.list()
-            _state.update { it.copy(loading = false, tickets = list) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "refresh failed: ${e.describe()}", e)
-            _state.update { it.copy(loading = false) }
-            if (_state.value.tickets.isEmpty()) _errors.send(e.toUiText())
+    /** S-03: nothing is analysed yet; the user adds the parts, then confirms them (S-04). */
+    fun startLongTicket() {
+        if (_state.value.uploading) return
+        viewModelScope.launch {
+            _state.update { it.copy(uploading = true) }
+            try {
+                when (val result = ticketRepository.createDraft()) {
+                    is ApiResult.Success -> {
+                        _draftOpened.send(result.data.id)
+                        AppScope.ticketsChanged.tryEmit(Unit)
+                    }
+                    is ApiResult.Failure -> {
+                        Log.e(TAG, "draft failed: ${result.describe()}")
+                        _errors.send(result.toUiText())
+                    }
+                }
+            } finally {
+                _state.update { it.copy(uploading = false) }
+            }
         }
     }
 
-    private fun Throwable.describe(): String =
-        if (this is HttpException) {
-            "HTTP ${code()} ${response()?.errorBody()?.string()}"
-        } else {
-            toString()
+    private suspend fun refresh() {
+        when (val result = ticketRepository.list()) {
+            is ApiResult.Success -> _state.update { it.copy(loading = false, tickets = result.data) }
+            is ApiResult.Failure -> {
+                Log.e(TAG, "refresh failed: ${result.describe()}")
+                _state.update { it.copy(loading = false) }
+                if (_state.value.tickets.isEmpty()) _errors.send(result.toUiText())
+            }
         }
+    }
 
     private fun Throwable.toUiText() = UiText(
         if (this is IOException) R.string.tickets_error_network

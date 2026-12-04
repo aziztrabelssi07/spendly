@@ -1,5 +1,6 @@
 package com.spendly.app.ui.saved
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +16,7 @@ import androidx.navigation.navOptions
 import com.spendly.app.R
 import com.spendly.app.data.model.ExpenseResponse
 import com.spendly.app.databinding.FragmentExpenseSavedBinding
+import com.spendly.app.ui.budgets.showAlerts
 import com.spendly.app.ui.tickets.dateText
 import com.spendly.app.ui.tickets.formatAmount
 import kotlinx.coroutines.launch
@@ -24,7 +26,7 @@ class ExpenseSavedFragment : Fragment() {
 
     private var _binding: FragmentExpenseSavedBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: ExpenseSavedViewModel by viewModels()
+    private val viewModel: ExpenseSavedViewModel by viewModels { AppViewModelFactory }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -37,6 +39,12 @@ class ExpenseSavedFragment : Fragment() {
         binding.btnScanAnother.setOnClickListener { goTo(R.id.ticketsFragment) }
         binding.btnViewExpenses.setOnClickListener { goTo(R.id.expensesFragment) }
         binding.btnHome.setOnClickListener { goTo(R.id.homeFragment) }
+
+        // B-03: budgets this expense brought close to (or over) their limit
+        binding.alertsContainer.isVisible = viewModel.alerts.isNotEmpty()
+        binding.alertsContainer.showAlerts(viewModel.alerts)
+        binding.btnViewBudgets.isVisible = viewModel.alerts.isNotEmpty()
+        binding.btnViewBudgets.setOnClickListener { goTo(R.id.budgetsFragment) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

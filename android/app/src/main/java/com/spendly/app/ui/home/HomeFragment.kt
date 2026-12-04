@@ -1,5 +1,6 @@
 package com.spendly.app.ui.home
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -34,8 +35,8 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private val appViewModel: AppViewModel by activityViewModels()
-    private val viewModel: HomeViewModel by viewModels()
+    private val appViewModel: AppViewModel by activityViewModels { AppViewModelFactory }
+    private val viewModel: HomeViewModel by viewModels { AppViewModelFactory }
 
     private val adapter = ExpenseAdapter { expense ->
         findNavController().navigate(R.id.expenseDetailFragment, bundleOf("expenseId" to expense.id))
@@ -62,6 +63,8 @@ class HomeFragment : Fragment() {
             Toast.makeText(requireContext(), R.string.home_pending_empty, Toast.LENGTH_SHORT).show()
         }
 
+        binding.btnBudgets.setOnClickListener { findNavController().navigate(R.id.budgetsFragment) }
+        binding.btnSavings.setOnClickListener { findNavController().navigate(R.id.savingsFragment) }
         binding.btnScan.setOnClickListener { openTickets(TicketsFragment.ACTION_SCAN) }
         binding.btnImport.setOnClickListener { openTickets(TicketsFragment.ACTION_IMPORT) }
         binding.btnScanFirst.setOnClickListener { openTickets(TicketsFragment.ACTION_SCAN) }

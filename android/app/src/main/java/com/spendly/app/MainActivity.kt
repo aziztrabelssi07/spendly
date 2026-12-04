@@ -1,5 +1,6 @@
 package com.spendly.app
 
+import com.spendly.app.ui.AppViewModelFactory
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -24,7 +25,7 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private val appViewModel: AppViewModel by viewModels()
+    private val appViewModel: AppViewModel by viewModels { AppViewModelFactory }
     private var appliedLanguage: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

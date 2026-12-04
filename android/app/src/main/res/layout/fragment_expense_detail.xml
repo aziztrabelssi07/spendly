@@ -354,6 +354,22 @@
                                 android:background="@drawable/bg_image_overlay" />
 
                             <TextView
+                                android:id="@+id/tvPartIndicator"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|end"
+                                android:layout_margin="10dp"
+                                android:background="@drawable/bg_pill_white"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="@font/inter_semibold"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="6dp"
+                                android:textColor="@color/text_primary"
+                                android:textSize="11sp"
+                                android:visibility="gone" />
+
+                            <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="bottom|start"
